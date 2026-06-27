@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Erudite</title>
+<style>
+/* ══════════════════════════════════════════
+   RESET & ROOT
+══════════════════════════════════════════ */
+* { box-sizing:border-box; margin:0; padding:0; user-select:none; -webkit-user-select:none; }
+:root {
+  --bg-deep:  #0b0d1e;
+  --bg-card:  #141728;
+  --bg-panel: #0f1123;
+  --accent:   #f5c842;
+  --green:    #3ddc84;
+  --red:      #e05555;
+  --blue:     #4e8cff;
+  --purple:   #a855f7;
+  --text-hi:  #e8eaf6;
+  --text-lo:  #5a6280;
+  --border:   rgba(255,255,255,0.07);
+}
+body {
+  background:#1a1c2e;
+  display:flex; justify-content:center; align-items:flex-start;
+  min-height:100vh; padding:20px 0;
+  font-family:'Segoe UI',system-ui,sans-serif;
+}
+
+/* ══════════════════════════════════════════
+   PHONE SHELL
+══════════════════════════════════════════ */
+.phone {
+  width:390px; height:844px;
+  background:var(--bg-deep);
+  border-radius:44px;
+  border:10px solid #111122;
+  box-shadow:0 0 0 2px #2a2d4a, 0 40px 80px rgba(0,0,0,0.7);
+  overflow:hidden; position:relative;
+}
+.notch { position:absolute; top:0; left:50%; transform:translateX(-50%); width:120px; height:26px; background:#111122; border-radius:0 0 18px 18px; z-index:200; pointer-events:none; }
+
+/* ══════════════════════════════════════════
+   SCREEN SYSTEM
+══════════════════════════════════════════ */
+.screen {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  opacity:0; pointer-events:none;
+  transform:translateX(30px);
+  transition:opacity 0.22s ease, transform 0.22s ease;
+}
+.screen.active {
+  opacity:1; pointer-events:all;
+  transform:translateX(0);
+}
+.screen.exit-left  { opacity:0; transform:translateX(-30px); }
+
+.status-bar {
+  height:44px; flex-shrink:0;
+  display:flex; align-items:flex-end; justify-content:space-between;
+  padding:0 24px 8px; color:var(--text-hi); font-size:12px; font-weight:600;
+  position:relative; z-index:10;
+}
+
+/* ══════════════════════════════════════════
+   SHARED COMPONENTS
+══════════════════════════════════════════ */
+.back-btn {
+  width:38px; height:38px; border-radius:11px;
+  background:var(--bg-card); border:1.5px solid rgba(255,255,255,0.1);
+  color:var(--text-hi); font-size:17px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.back-btn:active { background:#1e2448; }
+
+/* ══════════════════════════════════════════
+   HOME SCREEN
+══════════════════════════════════════════ */
+#sHome { background:var(--bg-deep); }
+.home-body { flex:1; overflow-y:auto; }
+.home-body::-webkit-scrollbar { display:none; }
+
+/* ── Top Bar ── */
+.home-topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:6px 14px 4px; flex-shrink:0;
+}
+.home-avatar-wrap { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.home-avatar {
+  width:40px; height:40px; border-radius:50%;
+  background:linear-gradient(135deg,#6a3db8,#3d1f7a);
+  border:2px solid var(--purple);
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; position:relative; flex-shrink:0;
+}
+.home-avatar-lvl {
+  position:absolute; bottom:-4px; right:-4px;
+  background:var(--purple); color:#fff;
+  font-size:8px; font-weight:900; border-radius:9px;
+  padding:1px 4px; border:1.5px solid var(--bg-deep);
+}
+.home-avatar-info { display:flex; flex-direction:column; gap:1px; }
+.home-avatar-name { font-size:12px; font-weight:800; color:var(--text-hi); }
+.home-avatar-xp   { font-size:10px; color:var(--accent); font-weight:700; }
+.home-topbar-right { display:flex; align-items:center; gap:6px; }
+.home-pill {
+  display:flex; align-items:center; gap:4px;
+  background:var(--bg-card); border:1.5px solid rgba(255,255,255,0.08);
+  border-radius:20px; padding:5px 10px;
+  font-size:12px; font-weight:800; color:var(--text-hi);
+}
+.home-pill-ico { font-size:14px; }
+.home-pill-plus {
+  width:28px; height:28px; border-radius:50%;
+  background:var(--bg-card); border:1.5px solid rgba(255,255,255,0.12);
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; color:var(--text-lo); cursor:pointer;
+}
+
+/* ── Hero Title ── */
+.home-hero { text-align:center; padding:10px 18px 14px; }
+.home-logo {
+  font-size:48px; font-weight:900; letter-spacing:4px;
+  background:linear-gradient(180deg,#ffe566 0%,#f5a800 50%,#c97000 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  text-shadow:none;
+  filter:drop-shadow(0 2px 12px rgba(245,168,0,0.4));
+  line-height:1;
+}
+.home-sub {
+  font-size:9px; color:#6a7099; font-weight:700;
+  letter-spacing:3px; margin-top:4px;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.home-sub::before,.home-sub::after { content:'·'; color:#4a5070; }
+
+/* ── Random Mix Card ── */
+.home-mix {
+  margin:0 14px 16px;
+  background:linear-gradient(135deg,rgba(80,30,160,0.85),rgba(50,15,110,0.9));
+  border:1.5px solid rgba(168,85,247,0.5);
+  border-radius:18px; padding:14px 14px 14px 16px;
+  display:flex; align-items:center; gap:14px; cursor:pointer;
+  position:relative; overflow:hidden;
+  box-shadow:0 4px 24px rgba(100,40,200,0.3);
+  transition:transform 0.15s, box-shadow 0.15s;
+}
+.home-mix::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 20% 50%,rgba(168,85,247,0.2) 0%,transparent 60%);
+  pointer-events:none;
+}
+.home-mix:active { transform:scale(0.98); box-shadow:0 2px 12px rgba(100,40,200,0.3); }
+.home-mix-dice {
+  width:58px; height:58px; flex-shrink:0;
+  background:linear-gradient(135deg,rgba(168,85,247,0.3),rgba(100,30,200,0.4));
+  border-radius:16px; border:1.5px solid rgba(168,85,247,0.4);
+  display:flex; align-items:center; justify-content:center;
+  font-size:32px;
+}
+.home-mix-info { flex:1; }
+.home-mix-name { font-size:15px; font-weight:900; color:#fff; letter-spacing:0.5px; }
+.home-mix-sub  { font-size:10px; color:rgba(200,180,255,0.7); margin-top:3px; font-weight:600; }
+.home-mix-btn  {
+  background:linear-gradient(135deg,#8b35f7,#6a1fd4);
+  color:#fff; padding:9px 14px; border-radius:12px;
+  font-size:11px; font-weight:900; letter-spacing:0.5px;
+  display:flex; align-items:center; gap:5px;
+  box-shadow:0 3px 10px rgba(139,53,247,0.5);
+  flex-shrink:0;
+}
+
+/* ── Section Header ── */
+.home-section {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 16px 10px;
+}
+.home-section-left { display:flex; align-items:center; gap:6px; }
+.home-section-dots { display:grid; grid-template-columns:1fr 1fr; gap:2px; }
+.home-section-dot  { width:5px; height:5px; border-radius:1px; background:var(--purple); }
+.home-section-lbl  { font-size:10px; color:var(--text-hi); font-weight:800; letter-spacing:1.5px; }
+.home-section-count { font-size:10px; color:var(--text-lo); font-weight:700; }
+
+/* ── Category Cards ── */
+.home-cats { padding:0 14px 20px; display:flex; flex-direction:column; gap:10px; }
+.home-cat {
+  border-radius:16px; height:78px;
+  display:flex; align-items:center; gap:0;
+  position:relative; overflow:hidden; cursor:pointer;
+  border:1.5px solid rgba(255,255,255,0.07);
+  transition:transform 0.15s;
+}
+.home-cat:active { transform:scale(0.98); }
+.home-cat-bg {
+  position:absolute; inset:0;
+  background-size:cover; background-position:center;
+  opacity:0.5; pointer-events:none; z-index:0;
+}
+.home-cat-overlay {
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+}
+.home-cat-ico-wrap {
+  width:72px; height:100%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  position:relative; z-index:2;
+}
+.home-cat-ico-box {
+  width:50px; height:50px; border-radius:14px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px;
+}
+.home-cat-info { flex:1; padding:10px 0; position:relative; z-index:2; }
+.home-cat-name { font-size:14px; font-weight:800; color:var(--text-hi); }
+.home-cat-prog { font-size:10px; color:var(--text-lo); margin-top:2px; font-weight:600; }
+.home-cat-bar-track {
+  position:absolute; bottom:0; left:0; right:0; height:3px;
+  background:rgba(255,255,255,0.06);
+}
+.home-cat-bar { position:absolute; left:0; top:0; height:100%; border-radius:2px; min-width:4px; }
+.home-cat-right {
+  display:flex; align-items:center; gap:8px;
+  padding-right:14px; position:relative; z-index:2;
+}
+.home-cat-pct { font-size:13px; font-weight:900; }
+.home-cat-arrow {
+  width:28px; height:28px; border-radius:50%;
+  background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.1);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; color:var(--text-lo);
+}
+
+/* ── Bottom Nav ── */
+.home-nav {
+  position:absolute; bottom:0; left:0; right:0; height:68px;
+  background:rgba(11,13,30,0.97); border-top:1px solid rgba(255,255,255,0.08);
+  display:flex; align-items:center; z-index:100;
+  backdrop-filter:blur(10px);
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3px; cursor:pointer; padding-bottom:4px;
+  color:var(--text-lo); font-size:9px; font-weight:700; letter-spacing:0.5px;
+  transition:color 0.15s;
+}
+.nav-item.active { color:var(--accent); }
+.nav-item .nav-ico { font-size:20px; line-height:1; }
+.nav-item.active .nav-ico { filter:drop-shadow(0 0 6px rgba(245,200,66,0.5)); }
+
+/* ══════════════════════════════════════════
+   LEVEL MAP SCREEN
+══════════════════════════════════════════ */
+#sMap { background:var(--bg-deep); }
+.map-header {
+  padding:6px 16px 10px; flex-shrink:0;
+  display:flex; align-items:center; gap:10px;
+  border-bottom:1px solid var(--border);
+}
+.map-title      { flex:1; font-size:15px; font-weight:900; color:var(--text-hi); }
+.map-stars-total { font-size:11px; color:var(--accent); font-weight:700; }
+
+.map-scroll { flex:1; overflow-y:auto; position:relative; }
+.map-scroll::-webkit-scrollbar { display:none; }
+.map-inner  { position:relative; width:100%; height:1000px; }
+
+.lv-node { position:absolute; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; }
+.lv-circle {
+  width:58px; height:58px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:900;
+  border:3px solid transparent; position:relative;
+  transition:transform 0.15s;
+}
+.lv-circle:active  { transform:scale(0.93); }
+.lv-circle.done    { background:radial-gradient(circle at 40% 35%,#3a7bd5,#1a3a6e); border-color:var(--accent); }
+.lv-circle.current { background:radial-gradient(circle at 40% 35%,#e05c8a,#8b1a4a); border-color:#ff9de2; box-shadow:0 0 0 5px rgba(255,100,180,0.2); }
+.lv-circle.locked  { background:radial-gradient(circle at 40% 35%,#2a2e50,#1a1e3a); border-color:#3a3e60; opacity:0.5; }
+.lv-num  { color:#fff; }
+.lv-lock { font-size:14px; }
+.lv-stars { display:flex; gap:2px; }
+.lv-star  { font-size:10px; }
+.lv-star.lit { color:var(--accent); }
+.lv-star.dim { color:#2d3260; }
+
+/* ══════════════════════════════════════════
+   GAME SCREEN
+══════════════════════════════════════════ */
+#sGame { background:#0d0f1f; }
+
+/* ── Header ── */
+.g-header {
+  flex-shrink:0;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 14px 10px;
+  gap:10px;
+}
+.level-pill {
+  flex:1;
+  background:rgba(255,255,255,0.07);
+  border:1.5px solid rgba(255,255,255,0.12);
+  border-radius:14px; padding:8px 14px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:1px;
+}
+.level-pill-num  { font-size:13px; font-weight:900; color:var(--text-hi); letter-spacing:1px; }
+.level-pill-cat  { font-size:10px; font-weight:800; color:var(--purple); letter-spacing:1.5px; }
+.cat-dot { display:none; }
+.lives-row { display:flex; gap:4px; font-size:22px; flex-shrink:0; }
+
+/* ── Stars ── */
+.g-stars { flex-shrink:0; display:flex; gap:6px; justify-content:center; padding:4px 0 2px; }
+.g-star  { font-size:32px; transition:all 0.3s; filter:drop-shadow(0 2px 8px rgba(0,0,0,0.4)); }
+.g-star.gold { filter:drop-shadow(0 0 10px rgba(245,200,66,0.6)); }
+.g-star.dim  { filter:grayscale(1) opacity(0.35); }
+
+/* ── Progress ── */
+.g-progress { flex-shrink:0; padding:4px 18px 8px; display:flex; align-items:center; gap:10px; }
+.g-prog-lbl  { font-size:10px; color:var(--text-lo); font-weight:800; letter-spacing:1.5px; white-space:nowrap; text-transform:uppercase; }
+.g-bar-track { flex:1; height:6px; background:rgba(255,255,255,0.07); border-radius:3px; overflow:hidden; }
+.g-bar-fill  { height:100%; background:linear-gradient(90deg,#7c3aed,#a855f7); border-radius:3px; transition:width 0.4s ease; }
+.g-prog-pct  { font-size:10px; color:var(--purple); font-weight:800; white-space:nowrap; min-width:30px; text-align:right; }
+
+/* ── Wheel ── */
+.wheel-area { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; gap:8px; }
+.wheel-wrap { position:relative; width:340px; height:340px; display:flex; align-items:center; justify-content:center; touch-action:none; }
+.orbit { position:absolute; border-radius:50%; pointer-events:none; }
+.orbit-outer { width:320px; height:320px; z-index:1; border:1.5px dashed rgba(168,85,247,0.35); }
+.orbit-inner { width:180px; height:180px; z-index:4; border:1.5px dashed rgba(168,85,247,0.25); }
+.ring { position:absolute; border-radius:50%; cursor:grab; overflow:visible; }
+.ring:active { cursor:grabbing; }
+.ring-outer { width:320px; height:320px; z-index:2; }
+.ring-inner { width:180px; height:180px; z-index:5; }
+
+/* ── Pointer: sits below wheel-wrap ── */
+.pointer-wrap {
+  display:flex; align-items:center; justify-content:center;
+  pointer-events:none; z-index:20; flex-shrink:0;
+}
+.pointer-arrow {
+  width:0; height:0;
+  border-left:10px solid transparent;
+  border-right:10px solid transparent;
+  border-top:16px solid #7c3aed;
+  filter:drop-shadow(0 0 8px rgba(124,58,237,0.8));
+}
+
+
+/* ── Nodes ── */
+.node {
+  position:absolute; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  pointer-events:all; cursor:pointer;
+  border:2px solid rgba(168,85,247,0.2);
+  background:radial-gradient(circle at 40% 35%,#1e2245,#141628);
+  overflow:hidden;
+  transition:background 0.2s, border-color 0.2s, box-shadow 0.2s;
+  box-shadow:0 4px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.node-label {
+  font-size:9px; font-weight:700; text-align:center;
+  color:var(--text-hi); line-height:1.25;
+  word-break:break-word; overflow-wrap:break-word;
+  width:100%; padding:0 5px;
+  max-height:100%; overflow:hidden;
+}
+.node.active  { background:radial-gradient(circle at 40% 35%,#2a1f60,#1a1440); border-color:var(--purple); box-shadow:0 0 0 4px rgba(168,85,247,0.2), 0 4px 12px rgba(0,0,0,0.4); }
+.node.correct { background:radial-gradient(circle at 40% 35%,#1b5e34,#0f3320); border-color:var(--green); box-shadow:0 0 0 5px rgba(61,220,132,0.2); }
+.node.correct .node-label { color:#a8ffd0; }
+.node.wrong   { background:radial-gradient(circle at 40% 35%,#5e1b1b,#3a0f0f); border-color:var(--red); animation:shake 0.4s; }
+.node.wrong .node-label   { color:#ffaaaa; }
+.node.solved  { background:radial-gradient(circle at 40% 35%,#1b5e34,#0f3320); border-color:var(--green); opacity:0.55; }
+.node.solved .node-label  { color:#a8ffd0; }
+@keyframes shake {
+  0%,100%{ transform:rotate(var(--cr,0deg)) translateX(0); }
+  20%    { transform:rotate(var(--cr,0deg)) translateX(-5px); }
+  40%    { transform:rotate(var(--cr,0deg)) translateX(5px); }
+  60%    { transform:rotate(var(--cr,0deg)) translateX(-3px); }
+  80%    { transform:rotate(var(--cr,0deg)) translateX(3px); }
+}
+
+/* ── Hub ── */
+.hub {
+  position:absolute; width:116px; height:116px; border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#1e1a40,#110e2a);
+  border:2px solid rgba(168,85,247,0.35);
+  z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  pointer-events:none; text-align:center; padding:12px;
+  box-shadow:0 0 0 6px rgba(168,85,247,0.07), 0 8px 28px rgba(0,0,0,0.5);
+}
+.hub-brain { font-size:26px; line-height:1; margin-bottom:4px; }
+.hub-name  { font-size:10px; font-weight:900; color:var(--text-hi); letter-spacing:1.5px; }
+.hub-sub   { font-size:7px; font-weight:700; color:rgba(168,85,247,0.7); letter-spacing:1px; margin-top:2px; }
+/* Question mode */
+.hub-question {
+  font-size:9px; font-weight:800; color:var(--text-hi);
+  line-height:1.3; text-align:center;
+  display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden;
+}
+.hub-qlbl {
+  font-size:7px; font-weight:700; color:rgba(168,85,247,0.6);
+  letter-spacing:1px; margin-bottom:5px; text-transform:uppercase;
+}
+
+/* ── Bottom Buttons ── */
+.g-bottom {
+  flex-shrink:0; background:#0d0f1f;
+  padding:10px 14px 12px; display:flex; align-items:stretch; gap:10px;
+  border-top:1px solid rgba(168,85,247,0.12);
+}
+.icon-btn {
+  width:76px; background:rgba(255,255,255,0.04);
+  border:1.5px solid rgba(255,255,255,0.08); border-radius:18px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  cursor:pointer; color:var(--text-lo); font-size:11px; font-weight:800;
+  letter-spacing:.5px; position:relative; padding:10px 0;
+  transition:background 0.15s;
+}
+.icon-btn:active { background:rgba(255,255,255,0.08); }
+.icon-btn .ico   { font-size:24px; }
+.hint-badge {
+  position:absolute; top:-7px; right:-7px;
+  background:#7c3aed; border-radius:50%;
+  width:22px; height:22px; font-size:11px; font-weight:900;
+  color:#fff; display:flex; align-items:center; justify-content:center;
+  border:2.5px solid #0d0f1f;
+  box-shadow:0 2px 8px rgba(124,58,237,0.5);
+}
+.check-btn {
+  flex:1; border-radius:18px;
+  background:linear-gradient(135deg,#6d28d9,#7c3aed,#8b5cf6);
+  border:1.5px solid rgba(168,85,247,0.5);
+  color:#fff; font-size:16px; font-weight:900;
+  cursor:pointer; letter-spacing:1px;
+  box-shadow:0 6px 20px rgba(109,40,217,0.45);
+  transition:transform 0.12s, box-shadow 0.12s;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  padding:10px 0;
+}
+.check-btn:active { transform:scale(0.97); box-shadow:0 2px 8px rgba(109,40,217,0.3); }
+.check-btn.ready  { background:linear-gradient(135deg,#5b21b6,#7c3aed); box-shadow:0 6px 20px rgba(124,58,237,0.5); }
+.check-btn-ico { font-size:22px; }
+.check-btn-lbl { font-size:13px; font-weight:900; letter-spacing:1.5px; }
+
+.toast {
+  position:absolute; bottom:88px; left:50%; transform:translateX(-50%) translateY(8px);
+  background:rgba(8,10,26,0.96); border:1px solid rgba(255,255,255,0.1);
+  border-radius:22px; padding:8px 20px;
+  font-size:12px; font-weight:700; color:var(--text-hi);
+  pointer-events:none; z-index:9999;
+  opacity:0; transition:opacity 0.22s, transform 0.22s; white-space:nowrap;
+}
+.toast.show        { opacity:1; transform:translateX(-50%) translateY(0); }
+.toast.toast-green { border-color:rgba(61,220,132,0.35); color:#a8ffd0; }
+.toast.toast-red   { border-color:rgba(224,85,85,0.35);  color:#ffaaaa; }
+
+.home-indicator { height:22px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:var(--bg-panel); }
+.home-bar { width:110px; height:4px; background:rgba(255,255,255,0.18); border-radius:2px; }
+
+/* ══════════════════════════════════════════
+   RESULT SCREEN
+══════════════════════════════════════════ */
+#sResult { background:var(--bg-deep); }
+.result-body { flex:1; overflow-y:auto; display:flex; flex-direction:column; align-items:center; padding:0 20px 24px; }
+.result-body::-webkit-scrollbar { display:none; }
+
+.trophy-zone { width:100%; display:flex; flex-direction:column; align-items:center; padding:32px 0 20px; position:relative; }
+.trophy-glow { position:absolute; top:24px; left:50%; transform:translateX(-50%); width:160px; height:160px; border-radius:50%; background:radial-gradient(circle,rgba(245,200,66,0.15) 0%,transparent 70%); pointer-events:none; }
+.trophy-emoji { font-size:72px; line-height:1; position:relative; z-index:1; }
+.result-label { margin-top:10px; font-size:12px; font-weight:700; letter-spacing:1.5px; color:var(--text-lo); text-transform:uppercase; }
+.result-title { margin-top:4px; font-size:26px; font-weight:900; color:var(--text-hi); }
+
+.r-stars { display:flex; gap:12px; margin-top:18px; position:relative; z-index:1; }
+.r-star-wrap { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.r-star-ico { font-size:40px; }
+.r-star-ico.gold { color:var(--accent); filter:drop-shadow(0 0 8px rgba(245,200,66,0.45)); }
+.r-star-ico.dim  { color:#222540; }
+.r-star-lbl { font-size:9px; color:var(--text-lo); font-weight:700; letter-spacing:.5px; }
+
+.stat-row { display:flex; gap:10px; width:100%; margin-top:22px; }
+.stat-card { flex:1; background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:12px 10px; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.stat-val { font-size:22px; font-weight:900; color:var(--text-hi); }
+.stat-lbl { font-size:9px; font-weight:700; color:var(--text-lo); letter-spacing:.5px; text-transform:uppercase; }
+.stat-card.sg .stat-val { color:var(--green); }
+.stat-card.sr .stat-val { color:var(--red); }
+.stat-card.sb .stat-val { color:var(--blue); }
+.stat-card.sa .stat-val { color:var(--accent); }
+
+.xp-section { width:100%; margin-top:22px; }
+.xp-header  { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+.xp-lbl     { font-size:10px; font-weight:700; color:var(--text-lo); letter-spacing:1px; text-transform:uppercase; }
+.xp-val     { font-size:11px; font-weight:700; color:var(--accent); }
+.xp-track   { width:100%; height:8px; background:rgba(255,255,255,0.06); border-radius:4px; overflow:hidden; }
+.xp-fill    { height:100%; border-radius:4px; background:linear-gradient(90deg,#e8a800,var(--accent)); width:0; transition:width 1s ease 0.3s; }
+
+.btn-col  { width:100%; display:flex; flex-direction:column; gap:10px; margin-top:24px; }
+.btn-row2 { display:flex; gap:10px; }
+.btn-primary {
+  width:100%; height:54px; border-radius:14px;
+  background:linear-gradient(135deg,#3a6be8,#2a4ec0);
+  border:1.5px solid rgba(255,255,255,0.15);
+  color:#fff; font-size:15px; font-weight:900; cursor:pointer; letter-spacing:.5px;
+  box-shadow:0 4px 14px rgba(42,78,192,0.4); transition:transform 0.12s;
+}
+.btn-primary:active { transform:scale(0.97); }
+.btn-secondary {
+  flex:1; height:54px; border-radius:14px;
+  background:var(--bg-card); border:1.5px solid rgba(255,255,255,0.1);
+  color:var(--text-hi); font-size:14px; font-weight:700; cursor:pointer;
+}
+.btn-secondary:active { background:#1e2448; }
+
+/* ══════════════════════════════════════════
+   MIX SCREEN
+══════════════════════════════════════════ */
+#sMix { background:#0d0f1f; }
+
+/* ── Header ── */
+.mix-header {
+  flex-shrink:0; display:flex; align-items:center; justify-content:space-between;
+  padding:8px 14px 10px; border-bottom:1px solid rgba(168,85,247,0.12);
+}
+.mix-header-center { text-align:center; }
+.mix-header-title  { font-size:15px; font-weight:900; color:var(--text-hi); letter-spacing:.5px; }
+.mix-header-sub    { font-size:9px; color:rgba(168,85,247,0.6); font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-top:2px; }
+
+/* ── Body ── */
+.mix-body { flex:1; overflow-y:auto; display:flex; flex-direction:column; align-items:center; padding:0 16px 24px; }
+.mix-body::-webkit-scrollbar { display:none; }
+
+/* ── Hero Banner ── */
+.dice-hero {
+  width:100%; margin:14px 0 10px;
+  background:linear-gradient(135deg,rgba(90,30,180,0.5),rgba(40,10,100,0.7));
+  border:1.5px solid rgba(168,85,247,0.35);
+  border-radius:22px; padding:20px 18px;
+  display:flex; align-items:center; gap:16px;
+  position:relative; overflow:hidden;
+  box-shadow:0 8px 28px rgba(100,30,200,0.25);
+}
+.dice-hero::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 80% 50%, rgba(168,85,247,0.18) 0%, transparent 65%);
+  pointer-events:none;
+}
+.dice-glow { display:none; }
+.dice-box {
+  position:relative; z-index:1;
+  width:72px; height:72px; flex-shrink:0;
+  background:linear-gradient(135deg,rgba(168,85,247,0.3),rgba(100,30,200,0.4));
+  border-radius:18px; border:1.5px solid rgba(168,85,247,0.45);
+  display:flex; align-items:center; justify-content:center;
+  font-size:38px;
+  box-shadow:0 4px 16px rgba(100,30,200,0.4);
+  cursor:pointer; transition:transform 0.15s;
+}
+.dice-box:active { transform:scale(0.92) rotate(-8deg); }
+.dice-box.spinning { animation:dspin 0.5s ease; }
+@keyframes dspin { 0%{transform:rotate(0)scale(1)} 30%{transform:rotate(180deg)scale(0.82)} 70%{transform:rotate(330deg)scale(1.06)} 100%{transform:rotate(360deg)scale(1)} }
+.dice-text { position:relative; z-index:1; flex:1; }
+.dice-lbl    { font-size:16px; font-weight:900; color:#fff; letter-spacing:.3px; }
+.dice-sublbl { font-size:10px; color:rgba(200,170,255,0.65); font-weight:600; margin-top:4px; }
+.dice-shuffle-tag {
+  position:relative; z-index:1;
+  background:linear-gradient(135deg,#7c3aed,#5b21b6);
+  color:#fff; font-size:10px; font-weight:900;
+  padding:6px 12px; border-radius:10px; letter-spacing:.5px;
+  box-shadow:0 3px 10px rgba(124,58,237,0.45); flex-shrink:0;
+}
+
+/* ── Section Label ── */
+.mix-sec {
+  width:100%; margin-top:18px; margin-bottom:8px;
+  font-size:9px; font-weight:800; letter-spacing:2px;
+  color:var(--text-lo); text-transform:uppercase;
+  display:flex; align-items:center; gap:8px;
+}
+.mix-sec::after { content:''; flex:1; height:1px; background:rgba(255,255,255,0.06); }
+
+/* ── Difficulty ── */
+.diff-row { width:100%; display:flex; gap:8px; }
+.diff-btn {
+  flex:1; height:52px; border-radius:14px;
+  background:rgba(255,255,255,0.04);
+  border:1.5px solid rgba(255,255,255,0.07);
+  color:var(--text-lo); font-size:11px; font-weight:800;
+  cursor:pointer; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:3px;
+  transition:all 0.18s; letter-spacing:.5px;
+}
+.diff-btn .d-ico { font-size:18px; }
+.diff-btn.active {
+  border-color:rgba(168,85,247,0.6); color:#c084fc;
+  background:rgba(168,85,247,0.12);
+  box-shadow:0 0 0 3px rgba(168,85,247,0.08), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+/* ── Category Grid ── */
+.cat-grid { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.cat-toggle {
+  border-radius:16px; padding:12px 12px 12px 14px;
+  display:flex; align-items:center; gap:10px;
+  border:1.5px solid rgba(255,255,255,0.07);
+  background:rgba(255,255,255,0.04);
+  cursor:pointer; transition:all 0.18s;
+  position:relative; overflow:hidden;
+}
+.cat-toggle.on  {
+  border-color:rgba(168,85,247,0.35);
+  background:rgba(168,85,247,0.08);
+  box-shadow:0 0 0 3px rgba(168,85,247,0.06);
+}
+.cat-toggle.off { opacity:0.38; }
+.cat-ac { position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:3px 0 0 3px; }
+.cat-em { font-size:20px; flex-shrink:0; }
+.cat-info2 { flex:1; min-width:0; }
+.cat-nm { font-size:11px; font-weight:800; color:var(--text-hi); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cat-ct { font-size:9px; color:var(--text-lo); margin-top:1px; font-weight:600; }
+.cat-chk {
+  width:20px; height:20px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; border:1.5px solid rgba(255,255,255,0.12);
+  transition:all 0.18s;
+}
+.cat-toggle.on .cat-chk { background:var(--purple); border-color:var(--purple); color:#fff; }
+
+/* ── Start Button ── */
+.start-wrap { width:100%; margin-top:20px; }
+.start-btn {
+  width:100%; height:60px; border-radius:18px;
+  background:linear-gradient(135deg,#7c3aed,#6d28d9,#5b21b6);
+  border:1.5px solid rgba(168,85,247,0.5);
+  color:#fff; font-size:16px; font-weight:900;
+  cursor:pointer; letter-spacing:1.5px;
+  box-shadow:0 8px 24px rgba(109,40,217,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+  transition:transform 0.12s, box-shadow 0.12s;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+}
+.start-btn:active { transform:scale(0.97); box-shadow:0 4px 12px rgba(109,40,217,0.3); }
+.start-ico { font-size:22px; }
+.start-hint {
+  text-align:center; font-size:10px; color:rgba(168,85,247,0.55);
+  margin-top:9px; font-weight:700; letter-spacing:.5px;
+}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"></div>
+
+  <!-- ══════════════════════════════════════
+       HOME SCREEN
+  ══════════════════════════════════════ -->
+  <div class="screen active" id="sHome">
+    <div class="status-bar"><span>9:41</span><span>▶ ••• 🔋</span></div>
+    <div class="home-body" id="homeBody">
+      <!-- Hero -->
+      <div class="home-hero">
+        <div class="home-logo">ERUDITE</div>
+        <div class="home-sub">TEST YOUR KNOWLEDGE</div>
+        <div style="margin-top:4px;font-size:9px;color:var(--text-lo);cursor:pointer;" onclick="if(confirm('Reset all progress?'))resetSave()">↺ Reset Progress</div>
+      </div>
+      <!-- Random Mix -->
+      <div class="home-mix" onclick="goTo('sMix')">
+        <div class="home-mix-dice">🎲</div>
+        <div class="home-mix-info">
+          <div class="home-mix-name">RANDOM MIX</div>
+          <div class="home-mix-sub">100 levels · All categories</div>
+        </div>
+        <div class="home-mix-btn">PLAY NOW ▶</div>
+      </div>
+      <!-- Categories -->
+      <div class="home-section">
+        <div class="home-section-left">
+          <div class="home-section-dots"><div class="home-section-dot"></div><div class="home-section-dot"></div><div class="home-section-dot"></div><div class="home-section-dot"></div></div>
+          <div class="home-section-lbl">CATEGORIES</div>
+        </div>
+        <div class="home-section-count">8 Categories</div>
+      </div>
+      <div class="home-cats" id="homeCats"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       LEVEL MAP SCREEN
+  ══════════════════════════════════════ -->
+  <div class="screen" id="sMap">
+    <div class="status-bar"><span>9:41</span><span>▶ ••• 🔋</span></div>
+    <div class="map-header">
+      <button class="back-btn" onclick="goBack('sHome')">←</button>
+      <div class="map-title" id="mapTitle">⚽ Football</div>
+      <div class="map-stars-total" id="mapStarsTotal">★ 0 / 0</div>
+    </div>
+    <div class="map-scroll">
+      <div class="map-inner" id="mapInner"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       GAME SCREEN
+  ══════════════════════════════════════ -->
+  <div class="screen" id="sGame">
+    <div class="status-bar"><span>9:41</span><span>▶ ••• 🔋</span></div>
+    <div class="g-header">
+      <button class="back-btn" onclick="goBack('sMap')">←</button>
+      <div class="level-pill">
+        <div class="level-pill-num" id="gLevelNum">LEVEL 1</div>
+        <div class="level-pill-cat" id="gLevelLabel">FOOTBALL</div>
+      </div>
+      <div class="lives-row"><span id="h0">❤️</span><span id="h1">❤️</span><span id="h2">🖤</span></div>
+    </div>
+    <div class="g-stars">
+      <span class="g-star gold" id="s0">⭐</span>
+      <span class="g-star gold" id="s1">⭐</span>
+      <span class="g-star dim"  id="s2">⭐</span>
+    </div>
+    <div class="g-progress">
+      <span class="g-prog-lbl">PROGRESS</span>
+      <div class="g-bar-track"><div class="g-bar-fill" id="gBarFill" style="width:0%"></div></div>
+      <span class="g-prog-pct" id="gProgLbl">0%</span>
+    </div>
+    <div class="wheel-area">
+      <div class="wheel-wrap" id="wheelWrap">
+        <div class="orbit orbit-outer"></div>
+        <div class="orbit orbit-inner"></div>
+        <div class="ring ring-outer" id="ringOuter"></div>
+        <div class="ring ring-inner" id="ringInner"></div>
+        <div class="hub" id="hub">
+          <div class="hub-qlbl">MATCH</div>
+          <div class="hub-question">Match the pair</div>
+        </div>
+      </div>
+      <div class="pointer-wrap">
+        <div class="pointer-arrow"></div>
+      </div>
+    </div>
+    <div class="g-bottom">
+      <div class="icon-btn" onclick="doSkip()">
+        <span class="ico">⏩</span><span>SKIP</span>
+        <div class="hint-badge" style="background:#4a4a6a;">3</div>
+      </div>
+      <button class="check-btn" id="checkBtn" onclick="doCheck()">
+        <span class="check-btn-ico">✅</span>
+        <span class="check-btn-lbl">CHECK</span>
+      </button>
+      <div class="icon-btn" onclick="doHint()">
+        <span class="ico">💡</span><span>HINT</span>
+        <div class="hint-badge" id="hintBadge">3</div>
+      </div>
+    </div>
+    <div class="home-indicator"><div class="home-bar"></div></div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       RESULT SCREEN
+  ══════════════════════════════════════ -->
+  <div class="screen" id="sResult">
+    <div class="status-bar"><span>9:41</span><span>▶ ••• 🔋</span></div>
+    <div class="result-body">
+      <div class="trophy-zone">
+        <div class="trophy-glow"></div>
+        <div class="trophy-emoji" id="rTrophy">🏆</div>
+        <div class="result-label" id="rLabel">Level Complete</div>
+        <div class="result-title" id="rTitle">Great job!</div>
+        <div class="r-stars">
+          <div class="r-star-wrap"><div class="r-star-ico dim" id="rst0">★</div><div class="r-star-lbl">Matched</div></div>
+          <div class="r-star-wrap"><div class="r-star-ico dim" id="rst1">★</div><div class="r-star-lbl">Speed</div></div>
+          <div class="r-star-wrap"><div class="r-star-ico dim" id="rst2">★</div><div class="r-star-lbl">Perfect</div></div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card sg"><div class="stat-val" id="rCorrect">6/6</div><div class="stat-lbl">Correct</div></div>
+        <div class="stat-card sr"><div class="stat-val" id="rWrong">0</div><div class="stat-lbl">Mistakes</div></div>
+        <div class="stat-card sb"><div class="stat-val" id="rTime">0:00</div><div class="stat-lbl">Time</div></div>
+        <div class="stat-card sa"><div class="stat-val" id="rXP">+100</div><div class="stat-lbl">XP</div></div>
+      </div>
+      <div class="xp-section">
+        <div class="xp-header"><div class="xp-lbl">⚡ Total XP</div><div class="xp-val" id="rXpVal">0 / 500</div></div>
+        <div class="xp-track"><div class="xp-fill" id="rXpFill"></div></div>
+      </div>
+      <div class="btn-col">
+        <button class="btn-primary" id="rNextBtn" onclick="resultNext()">NEXT LEVEL →</button>
+        <div class="btn-row2">
+          <button class="btn-secondary" onclick="resultRetry()">↩ Retry</button>
+          <button class="btn-secondary" onclick="goTo('sHome')">⌂ Home</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MIX SCREEN
+  ══════════════════════════════════════ -->
+  <div class="screen" id="sMix">
+    <div class="status-bar"><span>9:41</span><span>▶ ••• 🔋</span></div>
+    <div class="mix-header">
+      <button class="back-btn" onclick="goBack('sHome')">←</button>
+      <div class="mix-header-center">
+        <div class="mix-header-title">RANDOM MIX</div>
+        <div class="mix-header-sub">CUSTOM · ALL CATEGORIES</div>
+      </div>
+      <div style="width:38px"></div>
+    </div>
+    <div class="mix-body">
+
+      <!-- Hero shuffle card -->
+      <div class="dice-hero" onclick="rollDice()">
+        <div class="dice-glow"></div>
+        <div class="dice-box" id="diceBox">🎲</div>
+        <div class="dice-text">
+          <div class="dice-lbl">Shuffle All</div>
+          <div class="dice-sublbl" id="diceHint">Tap to randomize everything</div>
+        </div>
+        <div class="dice-shuffle-tag">ROLL ▶</div>
+      </div>
+
+      <!-- Difficulty -->
+      <div class="mix-sec">Difficulty</div>
+      <div class="diff-row" id="diffRow">
+        <div class="diff-btn active" onclick="setDiff(this,'easy')"><span class="d-ico">🟢</span><span>EASY</span></div>
+        <div class="diff-btn"        onclick="setDiff(this,'medium')"><span class="d-ico">🟡</span><span>MEDIUM</span></div>
+        <div class="diff-btn"        onclick="setDiff(this,'hard')"><span class="d-ico">🔴</span><span>HARD</span></div>
+      </div>
+
+      <!-- Categories -->
+      <div class="mix-sec">Categories</div>
+      <div class="cat-grid" id="mixCatGrid"></div>
+
+      <!-- Start -->
+      <div class="start-wrap">
+        <button class="start-btn" onclick="startMix()">
+          <span class="start-ico">🎲</span><span>START MIX</span>
+        </button>
+        <div class="start-hint" id="mixHint">Easy · 8 categories selected</div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<script>
+/* ═══════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════ */
+const CATS_DEF = [
+  { id:'football', emoji:'⚽', name:'Football',        color:'#3ddc84', dot:'#3ddc84' },
+  { id:'movies',   emoji:'🎬', name:'Movies & Shows',  color:'#f5c842', dot:'#f5c842' },
+  { id:'flags',    emoji:'🏳️', name:'Flags & Countries',color:'#4e8cff', dot:'#4e8cff' },
+  { id:'sports',   emoji:'🏆', name:'Sports Mix',      color:'#e05555', dot:'#e05555' },
+  { id:'games',    emoji:'🎮', name:'Video Games',     color:'#a855f7', dot:'#a855f7' },
+  { id:'history',  emoji:'📚', name:'History',         color:'#ff8c00', dot:'#ff8c00' },
+  { id:'science',  emoji:'🔬', name:'Science',         color:'#3ddcc8', dot:'#3ddcc8' },
+  { id:'food',     emoji:'🍕', name:'Food & Culture',  color:'#ffb400', dot:'#ffb400' },
+];
+
+const LEVELS_DATA = {
+  /* ═══════════════ FOOTBALL — 30 levels ═══════════════ */
+  football: [
+    { hub:'Player → club (2024)', pairs:[{out:'Messi',inn:'Inter Miami'},{out:'Ronaldo',inn:'Al-Nassr'},{out:'Mbappé',inn:'Real Madrid'},{out:'Salah',inn:'Liverpool'},{out:'Haaland',inn:'Man City'},{out:'Bellingham',inn:'Real Madrid'}]},
+    { hub:'UCL winner → year', pairs:[{out:'Man City',inn:'2023'},{out:'Real Madrid',inn:'2022'},{out:'Chelsea',inn:'2021'},{out:'Bayern',inn:'2020'},{out:'Liverpool',inn:'2019'},{out:'Real Madrid',inn:'2018'}]},
+    { hub:'Player → nationality', pairs:[{out:'Messi',inn:'Argentina'},{out:'Ronaldo',inn:'Portugal'},{out:'Mbappé',inn:'France'},{out:'Salah',inn:'Egypt'},{out:'Neymar',inn:'Brazil'},{out:'Lewandowski',inn:'Poland'}]},
+    { hub:'Club → country', pairs:[{out:'Barcelona',inn:'Spain'},{out:'PSG',inn:'France'},{out:'Juventus',inn:'Italy'},{out:'Ajax',inn:'Netherlands'},{out:'Benfica',inn:'Portugal'},{out:'Celtic',inn:'Scotland'}]},
+    { hub:'World Cup winner → year', pairs:[{out:'Argentina',inn:'2022'},{out:'France',inn:'2018'},{out:'Germany',inn:'2014'},{out:'Spain',inn:'2010'},{out:'Italy',inn:'2006'},{out:'Brazil',inn:'2002'}]},
+    { hub:'Club → city', pairs:[{out:'Arsenal',inn:'London'},{out:'Bayern',inn:'Munich'},{out:'AC Milan',inn:'Milan'},{out:'Porto',inn:'Porto'},{out:'Boca Juniors',inn:'Buenos Aires'},{out:'Galatasaray',inn:'Istanbul'}]},
+    { hub:'Player → position', pairs:[{out:'Neuer',inn:'Goalkeeper'},{out:'Van Dijk',inn:'Defender'},{out:'De Bruyne',inn:'Midfielder'},{out:'Kane',inn:'Striker'},{out:'Alisson',inn:'Goalkeeper'},{out:'Rodri',inn:'Midfielder'}]},
+    { hub:'Club → home stadium', pairs:[{out:'Real Madrid',inn:'Bernabéu'},{out:'Barcelona',inn:'Camp Nou'},{out:'Man United',inn:'Old Trafford'},{out:'Liverpool',inn:'Anfield'},{out:'Arsenal',inn:'Emirates'},{out:'Bayern',inn:'Allianz Arena'}]},
+    { hub:'Club logo → name', pairs:[
+      {out:{img:'https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg'},inn:'Liverpool'},
+      {out:{img:'https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg'},inn:'Real Madrid'},
+      {out:{img:'https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg'},inn:'Barcelona'},
+      {out:{img:'https://upload.wikimedia.org/wikipedia/commons/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282002%E2%80%932017%29.svg'},inn:'Bayern Munich'},
+      {out:{img:'https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg'},inn:'Arsenal'},
+      {out:{img:'https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg'},inn:'Man United'},
+    ]},
+    { hub:'Club logo → name', pairs:[
+      {out:{img:'https://upload.wikimedia.org/wikipedia/en/c/cc/Chelsea_FC.svg'},inn:'Chelsea'},
+      {out:{img:'https://upload.wikimedia.org/wikipedia/commons/6/67/Borussia_Dortmund_logo.svg'},inn:'Dortmund'},
+      {out:{img:'https://upload.wikimedia.org/wikipedia/commons/0/05/FC_Internazionale_Milano_2021.svg'},inn:'Inter Milan'},
+      {out:{img:'https://upload.wikimedia.org/wikipedia/commons/d/d0/Logo_of_AC_Milan.svg'},inn:'AC Milan'},
+      {out:{img:'https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg'},inn:'PSG'},
+      {out:{img:'https://upload.wikimedia.org/wikipedia/en/7/79/Ajax_Amsterdam.svg'},inn:'Ajax'},
+    ]},
+    { hub:'Club → league', pairs:[{out:'Dortmund',inn:'Bundesliga'},{out:'Napoli',inn:'Serie A'},{out:'Sevilla',inn:'La Liga'},{out:'Lyon',inn:'Ligue 1'},{out:'Feyenoord',inn:'Eredivisie'},{out:'Sporting CP',inn:'Primeira Liga'}]},
+    { hub:'Manager → club (2024)', pairs:[{out:'Guardiola',inn:'Man City'},{out:'Ancelotti',inn:'Real Madrid'},{out:'Arteta',inn:'Arsenal'},{out:'Simeone',inn:'Atlético'},{out:'Inzaghi',inn:'Inter'},{out:'Slot',inn:'Liverpool'}]},
+    { hub:'Legend → famous club', pairs:[{out:'Pelé',inn:'Santos'},{out:'Maradona',inn:'Napoli'},{out:'Cruyff',inn:'Ajax'},{out:'Beckenbauer',inn:'Bayern'},{out:'Di Stéfano',inn:'Real Madrid'},{out:'Eusébio',inn:'Benfica'}]},
+    { hub:'World Cup host → year', pairs:[{out:'Qatar',inn:'2022'},{out:'Russia',inn:'2018'},{out:'Brazil',inn:'2014'},{out:'South Africa',inn:'2010'},{out:'Germany',inn:'2006'},{out:'France',inn:'1998'}]},
+    { hub:'Captain → national team', pairs:[{out:'Messi',inn:'Argentina'},{out:'Kane',inn:'England'},{out:'Ronaldo',inn:'Portugal'},{out:'Modrić',inn:'Croatia'},{out:'Son',inn:'South Korea'},{out:'Lewandowski',inn:'Poland'}]},
+    { hub:'WC Golden Ball → year', pairs:[{out:'Messi',inn:'2022'},{out:'Modrić',inn:'2018'},{out:'Messi',inn:'2014'},{out:'Forlán',inn:'2010'},{out:'Zidane',inn:'2006'},{out:'Ronaldo',inn:'2002'}]},
+    { hub:'Player → former club', pairs:[{out:'Beckham',inn:'Real Madrid'},{out:'Henry',inn:'Arsenal'},{out:'Kaká',inn:'AC Milan'},{out:'Ronaldinho',inn:'Barcelona'},{out:'Figo',inn:'Inter'},{out:'Drogba',inn:'Chelsea'}]},
+    { hub:'Club → country', pairs:[{out:'Flamengo',inn:'Brazil'},{out:'River Plate',inn:'Argentina'},{out:'Al-Ahly',inn:'Egypt'},{out:'Shakhtar',inn:'Ukraine'},{out:'Olympiacos',inn:'Greece'},{out:'Anderlecht',inn:'Belgium'}]},
+    { hub:'Goalkeeper → club', pairs:[{out:'Courtois',inn:'Real Madrid'},{out:'Ederson',inn:'Man City'},{out:'Alisson',inn:'Liverpool'},{out:'Donnarumma',inn:'PSG'},{out:'Ter Stegen',inn:'Barcelona'},{out:'Onana',inn:'Man United'}]},
+    { hub:'Euro winner → year', pairs:[{out:'Spain',inn:'2024'},{out:'Italy',inn:'2020'},{out:'Portugal',inn:'2016'},{out:'Spain',inn:'2012'},{out:'Spain',inn:'2008'},{out:'Greece',inn:'2004'}]},
+    { hub:'Player → 2023 transfer club', pairs:[{out:'Bellingham',inn:'Real Madrid'},{out:'Kane',inn:'Bayern'},{out:'Rice',inn:'Arsenal'},{out:'Højlund',inn:'Man United'},{out:'Mac Allister',inn:'Liverpool'},{out:'Caicedo',inn:'Chelsea'}]},
+    { hub:'Record → holder', pairs:[{out:'Most Ballon d\'Ors',inn:'Messi'},{out:'Most UCL goals',inn:'Ronaldo'},{out:'Most WC goals',inn:'Klose'},{out:'Most Prem goals',inn:'Shearer'},{out:'Most intl goals',inn:'Ronaldo'},{out:'Most La Liga goals',inn:'Messi'}]},
+    { hub:'Club → founding country', pairs:[{out:'Tottenham',inn:'England'},{out:'Roma',inn:'Italy'},{out:'Valencia',inn:'Spain'},{out:'Marseille',inn:'France'},{out:'Schalke',inn:'Germany'},{out:'PSV',inn:'Netherlands'}]},
+    { hub:'Striker → nationality', pairs:[{out:'Haaland',inn:'Norway'},{out:'Osimhen',inn:'Nigeria'},{out:'Lautaro',inn:'Argentina'},{out:'Vlahović',inn:'Serbia'},{out:'Núñez',inn:'Uruguay'},{out:'Isak',inn:'Sweden'}]},
+    { hub:'Copa América winner → year', pairs:[{out:'Argentina',inn:'2021'},{out:'Brazil',inn:'2019'},{out:'Chile',inn:'2016'},{out:'Chile',inn:'2015'},{out:'Uruguay',inn:'2011'},{out:'Brazil',inn:'2007'}]},
+    { hub:'Coach → WC title nation', pairs:[{out:'Scaloni',inn:'Argentina'},{out:'Deschamps',inn:'France'},{out:'Löw',inn:'Germany'},{out:'Del Bosque',inn:'Spain'},{out:'Lippi',inn:'Italy'},{out:'Scolari',inn:'Brazil'}]},
+    { hub:'Player → club debut team', pairs:[{out:'Messi',inn:'Barcelona'},{out:'Ronaldo',inn:'Sporting CP'},{out:'Mbappé',inn:'Monaco'},{out:'Haaland',inn:'Bryne'},{out:'Modrić',inn:'Dinamo Zagreb'},{out:'Kane',inn:'Tottenham'}]},
+    { hub:'African legend → nation', pairs:[{out:'Drogba',inn:'Ivory Coast'},{out:'Eto\'o',inn:'Cameroon'},{out:'Weah',inn:'Liberia'},{out:'Mahrez',inn:'Algeria'},{out:'Mané',inn:'Senegal'},{out:'Okocha',inn:'Nigeria'}]},
+    { hub:'Old Ballon d\'Or → player', pairs:[{out:'2010',inn:'Messi'},{out:'2008',inn:'Ronaldo'},{out:'2006',inn:'Cannavaro'},{out:'2005',inn:'Ronaldinho'},{out:'2003',inn:'Nedvěd'},{out:'2001',inn:'Owen'}]},
+    { hub:'Defender → club', pairs:[{out:'Rúben Dias',inn:'Man City'},{out:'Saliba',inn:'Arsenal'},{out:'Bastoni',inn:'Inter'},{out:'Hernández',inn:'Bayern'},{out:'Marquinhos',inn:'PSG'},{out:'Araújo',inn:'Barcelona'}]},
+  ],
+
+  /* ═══════════════ MOVIES & SHOWS — 30 levels ═══════════════ */
+  movies: [
+    { hub:'Character → movie', pairs:[{out:'Simba',inn:'The Lion King'},{out:'Elsa',inn:'Frozen'},{out:'Woody',inn:'Toy Story'},{out:'Moana',inn:'Moana'},{out:'Shrek',inn:'Shrek'},{out:'Remy',inn:'Ratatouille'}]},
+    { hub:'Actor → famous role', pairs:[{out:'Tom Hanks',inn:'Forrest Gump'},{out:'DiCaprio',inn:'Jack Dawson'},{out:'Heath Ledger',inn:'Joker'},{out:'Natalie Portman',inn:'Nina (Swan)'},{out:'Al Pacino',inn:'Tony Montana'},{out:'Meryl Streep',inn:'Miranda Priestly'}]},
+    { hub:'Movie → director', pairs:[{out:'Inception',inn:'Nolan'},{out:'Parasite',inn:'Bong Joon-ho'},{out:'Titanic',inn:'Cameron'},{out:'Pulp Fiction',inn:'Tarantino'},{out:'The Godfather',inn:'Coppola'},{out:'Get Out',inn:'Jordan Peele'}]},
+    { hub:'Movie → release year', pairs:[{out:'Avatar',inn:'2009'},{out:'Titanic',inn:'1997'},{out:'Inception',inn:'2010'},{out:'Avengers: Endgame',inn:'2019'},{out:'Parasite',inn:'2019'},{out:'Joker',inn:'2019'}]},
+    { hub:'Superhero → actor', pairs:[{out:'Iron Man',inn:'Robert Downey Jr.'},{out:'Batman',inn:'Christian Bale'},{out:'Wonder Woman',inn:'Gal Gadot'},{out:'Thor',inn:'Chris Hemsworth'},{out:'Spider-Man',inn:'Tom Holland'},{out:'Black Panther',inn:'Chadwick Boseman'}]},
+    { hub:'TV show → network/platform', pairs:[{out:'Stranger Things',inn:'Netflix'},{out:'The Mandalorian',inn:'Disney+'},{out:'Game of Thrones',inn:'HBO'},{out:'The Boys',inn:'Prime Video'},{out:'Ted Lasso',inn:'Apple TV+'},{out:'The Office',inn:'NBC'}]},
+    { hub:'Pixar film → year', pairs:[{out:'Toy Story',inn:'1995'},{out:'Finding Nemo',inn:'2003'},{out:'Up',inn:'2009'},{out:'Inside Out',inn:'2015'},{out:'Coco',inn:'2017'},{out:'Soul',inn:'2020'}]},
+    { hub:'Franchise → main hero', pairs:[{out:'Harry Potter',inn:'Harry'},{out:'Star Wars',inn:'Luke'},{out:'The Matrix',inn:'Neo'},{out:'John Wick',inn:'John Wick'},{out:'Indiana Jones',inn:'Indiana'},{out:'Rocky',inn:'Rocky Balboa'}]},
+    { hub:'Villain → movie', pairs:[{out:'Darth Vader',inn:'Star Wars'},{out:'Thanos',inn:'Avengers'},{out:'Hannibal Lecter',inn:'Silence of the Lambs'},{out:'Voldemort',inn:'Harry Potter'},{out:'Sauron',inn:'Lord of the Rings'},{out:'Joker',inn:'The Dark Knight'}]},
+    { hub:'Best Picture → year', pairs:[{out:'Oppenheimer',inn:'2023'},{out:'Everything Everywhere',inn:'2022'},{out:'CODA',inn:'2021'},{out:'Nomadland',inn:'2020'},{out:'Parasite',inn:'2019'},{out:'Green Book',inn:'2018'}]},
+    { hub:'Anime → studio', pairs:[{out:'Spirited Away',inn:'Studio Ghibli'},{out:'Attack on Titan',inn:'Wit/MAPPA'},{out:'Naruto',inn:'Pierrot'},{out:'Demon Slayer',inn:'Ufotable'},{out:'One Piece',inn:'Toei'},{out:'Jujutsu Kaisen',inn:'MAPPA'}]},
+    { hub:'Quote → movie', pairs:[{out:'"I\'ll be back"',inn:'Terminator'},{out:'"May the Force…"',inn:'Star Wars'},{out:'"Why so serious?"',inn:'The Dark Knight'},{out:'"You shall not pass"',inn:'LOTR'},{out:'"I am Groot"',inn:'Guardians'},{out:'"Wakanda forever"',inn:'Black Panther'}]},
+    { hub:'Sequel → original year', pairs:[{out:'Top Gun: Maverick',inn:'1986'},{out:'Blade Runner 2049',inn:'1982'},{out:'Toy Story 4',inn:'1995'},{out:'Mad Max: Fury Road',inn:'1979'},{out:'Tron: Legacy',inn:'1982'},{out:'Avatar 2',inn:'2009'}]},
+    { hub:'Director → signature film', pairs:[{out:'Spielberg',inn:'Jaws'},{out:'Scorsese',inn:'Goodfellas'},{out:'Hitchcock',inn:'Psycho'},{out:'Kubrick',inn:'The Shining'},{out:'Fincher',inn:'Se7en'},{out:'Villeneuve',inn:'Dune'}]},
+    { hub:'Actor → Oscar-winning role', pairs:[{out:'Joaquin Phoenix',inn:'Joker'},{out:'Rami Malek',inn:'Freddie Mercury'},{out:'Brendan Fraser',inn:'The Whale'},{out:'Anthony Hopkins',inn:'The Father'},{out:'Eddie Redmayne',inn:'Hawking'},{out:'Matthew McConaughey',inn:'Dallas Buyers Club'}]},
+    { hub:'Series → lead character', pairs:[{out:'Breaking Bad',inn:'Walter White'},{out:'Better Call Saul',inn:'Jimmy McGill'},{out:'Sherlock',inn:'Sherlock Holmes'},{out:'House',inn:'Gregory House'},{out:'Dexter',inn:'Dexter Morgan'},{out:'The Crown',inn:'Queen Elizabeth'}]},
+    { hub:'Animated film → studio', pairs:[{out:'Frozen',inn:'Disney'},{out:'Shrek',inn:'DreamWorks'},{out:'Despicable Me',inn:'Illumination'},{out:'Toy Story',inn:'Pixar'},{out:'Spirited Away',inn:'Ghibli'},{out:'Spider-Verse',inn:'Sony'}]},
+    { hub:'Movie → setting city', pairs:[{out:'Casablanca',inn:'Casablanca'},{out:'Lost in Translation',inn:'Tokyo'},{out:'Amélie',inn:'Paris'},{out:'Roma',inn:'Mexico City'},{out:'Midnight in Paris',inn:'Paris'},{out:'Gangs of New York',inn:'New York'}]},
+    { hub:'Actress → famous role', pairs:[{out:'Scarlett Johansson',inn:'Black Widow'},{out:'Emma Watson',inn:'Hermione'},{out:'Jennifer Lawrence',inn:'Katniss'},{out:'Margot Robbie',inn:'Harley Quinn'},{out:'Anne Hathaway',inn:'Mia Thermopolis'},{out:'Zendaya',inn:'MJ'}]},
+    { hub:'Sitcom → setting', pairs:[{out:'Friends',inn:'New York'},{out:'The Office',inn:'Scranton'},{out:'Brooklyn 99',inn:'Brooklyn'},{out:'Parks & Rec',inn:'Pawnee'},{out:'Cheers',inn:'Boston'},{out:'Seinfeld',inn:'New York'}]},
+    { hub:'Cult film → director', pairs:[{out:'Fight Club',inn:'Fincher'},{out:'Donnie Darko',inn:'Kelly'},{out:'Eraserhead',inn:'Lynch'},{out:'Reservoir Dogs',inn:'Tarantino'},{out:'Memento',inn:'Nolan'},{out:'The Big Lebowski',inn:'Coen Bros'}]},
+    { hub:'Foreign film → country', pairs:[{out:'Parasite',inn:'South Korea'},{out:'Amélie',inn:'France'},{out:'Cinema Paradiso',inn:'Italy'},{out:'Pan\'s Labyrinth',inn:'Spain/Mexico'},{out:'Drive My Car',inn:'Japan'},{out:'City of God',inn:'Brazil'}]},
+    { hub:'Composer → film score', pairs:[{out:'Hans Zimmer',inn:'Interstellar'},{out:'John Williams',inn:'Star Wars'},{out:'Ennio Morricone',inn:'The Good, Bad, Ugly'},{out:'Howard Shore',inn:'LOTR'},{out:'Ludwig Göransson',inn:'Oppenheimer'},{out:'Alexandre Desplat',inn:'Grand Budapest'}]},
+    { hub:'Studio → founding decade', pairs:[{out:'Warner Bros',inn:'1920s'},{out:'Pixar',inn:'1980s'},{out:'DreamWorks',inn:'1990s'},{out:'A24',inn:'2010s'},{out:'Marvel Studios',inn:'2000s'},{out:'Walt Disney',inn:'1920s'}]},
+    { hub:'Silent/classic → year', pairs:[{out:'Metropolis',inn:'1927'},{out:'Gone with the Wind',inn:'1939'},{out:'Citizen Kane',inn:'1941'},{out:'Casablanca',inn:'1942'},{out:'Psycho',inn:'1960'},{out:'2001: A Space Odyssey',inn:'1968'}]},
+    { hub:'Palme d\'Or → year', pairs:[{out:'Anatomy of a Fall',inn:'2023'},{out:'Triangle of Sadness',inn:'2022'},{out:'Titane',inn:'2021'},{out:'Parasite',inn:'2019'},{out:'Shoplifters',inn:'2018'},{out:'The Square',inn:'2017'}]},
+    { hub:'Character → actor (TV)', pairs:[{out:'Walter White',inn:'Bryan Cranston'},{out:'Tyrion',inn:'Peter Dinklage'},{out:'Eleven',inn:'Millie Bobby Brown'},{out:'Don Draper',inn:'Jon Hamm'},{out:'Saul Goodman',inn:'Bob Odenkirk'},{out:'Joe Goldberg',inn:'Penn Badgley'}]},
+    { hub:'Obscure director → film', pairs:[{out:'Tarkovsky',inn:'Stalker'},{out:'Béla Tarr',inn:'Sátántangó'},{out:'Wong Kar-wai',inn:'In the Mood for Love'},{out:'Kieślowski',inn:'Three Colors'},{out:'Ozu',inn:'Tokyo Story'},{out:'Bergman',inn:'The Seventh Seal'}]},
+    { hub:'Screenwriter → film', pairs:[{out:'Aaron Sorkin',inn:'The Social Network'},{out:'Charlie Kaufman',inn:'Eternal Sunshine'},{out:'Quentin Tarantino',inn:'Pulp Fiction'},{out:'Nora Ephron',inn:'When Harry Met Sally'},{out:'Diablo Cody',inn:'Juno'},{out:'Greta Gerwig',inn:'Lady Bird'}]},
+    { hub:'Cinematographer → film', pairs:[{out:'Roger Deakins',inn:'1917'},{out:'Emmanuel Lubezki',inn:'Birdman'},{out:'Hoyte van Hoytema',inn:'Dunkirk'},{out:'Greig Fraser',inn:'Dune'},{out:'Janusz Kamiński',inn:'Schindler\'s List'},{out:'Vittorio Storaro',inn:'Apocalypse Now'}]},
+  ],
+
+  /* ═══════════════ FLAGS & COUNTRIES — 30 levels ═══════════════ */
+  flags: [
+    { hub:'Flag → country', pairs:[{out:{img:'https://flagcdn.com/w40/jp.png'},inn:'Japan'},{out:{img:'https://flagcdn.com/w40/fr.png'},inn:'France'},{out:{img:'https://flagcdn.com/w40/br.png'},inn:'Brazil'},{out:{img:'https://flagcdn.com/w40/de.png'},inn:'Germany'},{out:{img:'https://flagcdn.com/w40/ca.png'},inn:'Canada'},{out:{img:'https://flagcdn.com/w40/it.png'},inn:'Italy'}]},
+    { hub:'Country → capital', pairs:[{out:'Japan',inn:'Tokyo'},{out:'Brazil',inn:'Brasília'},{out:'Egypt',inn:'Cairo'},{out:'India',inn:'New Delhi'},{out:'Germany',inn:'Berlin'},{out:'Canada',inn:'Ottawa'}]},
+    { hub:'Flag → country', pairs:[{out:{img:'https://flagcdn.com/w40/us.png'},inn:'United States'},{out:{img:'https://flagcdn.com/w40/gb.png'},inn:'United Kingdom'},{out:{img:'https://flagcdn.com/w40/es.png'},inn:'Spain'},{out:{img:'https://flagcdn.com/w40/cn.png'},inn:'China'},{out:{img:'https://flagcdn.com/w40/au.png'},inn:'Australia'},{out:{img:'https://flagcdn.com/w40/mx.png'},inn:'Mexico'}]},
+    { hub:'Country → continent', pairs:[{out:'Egypt',inn:'Africa'},{out:'Japan',inn:'Asia'},{out:'Brazil',inn:'South America'},{out:'France',inn:'Europe'},{out:'Australia',inn:'Oceania'},{out:'Canada',inn:'North America'}]},
+    { hub:'Flag → country', pairs:[{out:{img:'https://flagcdn.com/w40/kr.png'},inn:'South Korea'},{out:{img:'https://flagcdn.com/w40/in.png'},inn:'India'},{out:{img:'https://flagcdn.com/w40/eg.png'},inn:'Egypt'},{out:{img:'https://flagcdn.com/w40/tr.png'},inn:'Turkey'},{out:{img:'https://flagcdn.com/w40/se.png'},inn:'Sweden'},{out:{img:'https://flagcdn.com/w40/ar.png'},inn:'Argentina'}]},
+    { hub:'Country → currency', pairs:[{out:'Japan',inn:'Yen'},{out:'UK',inn:'Pound'},{out:'India',inn:'Rupee'},{out:'USA',inn:'Dollar'},{out:'Russia',inn:'Ruble'},{out:'Mexico',inn:'Peso'}]},
+    { hub:'Landmark → country', pairs:[{out:'Eiffel Tower',inn:'France'},{out:'Colosseum',inn:'Italy'},{out:'Taj Mahal',inn:'India'},{out:'Great Wall',inn:'China'},{out:'Pyramids',inn:'Egypt'},{out:'Statue of Liberty',inn:'USA'}]},
+    { hub:'Flag → country', pairs:[{out:{img:'https://flagcdn.com/w40/nl.png'},inn:'Netherlands'},{out:{img:'https://flagcdn.com/w40/pt.png'},inn:'Portugal'},{out:{img:'https://flagcdn.com/w40/gr.png'},inn:'Greece'},{out:{img:'https://flagcdn.com/w40/no.png'},inn:'Norway'},{out:{img:'https://flagcdn.com/w40/ie.png'},inn:'Ireland'},{out:{img:'https://flagcdn.com/w40/za.png'},inn:'South Africa'}]},
+    { hub:'Country → capital', pairs:[{out:'Australia',inn:'Canberra'},{out:'Turkey',inn:'Ankara'},{out:'Switzerland',inn:'Bern'},{out:'Nigeria',inn:'Abuja'},{out:'New Zealand',inn:'Wellington'},{out:'South Africa',inn:'Pretoria'}]},
+    { hub:'Currency → country', pairs:[{out:'Won',inn:'South Korea'},{out:'Real',inn:'Brazil'},{out:'Lira',inn:'Turkey'},{out:'Franc',inn:'Switzerland'},{out:'Krona',inn:'Sweden'},{out:'Rand',inn:'South Africa'}]},
+    { hub:'Flag → country', pairs:[{out:{img:'https://flagcdn.com/w40/pl.png'},inn:'Poland'},{out:{img:'https://flagcdn.com/w40/ro.png'},inn:'Romania'},{out:{img:'https://flagcdn.com/w40/at.png'},inn:'Austria'},{out:{img:'https://flagcdn.com/w40/dk.png'},inn:'Denmark'},{out:{img:'https://flagcdn.com/w40/fi.png'},inn:'Finland'},{out:{img:'https://flagcdn.com/w40/be.png'},inn:'Belgium'}]},
+    { hub:'River → country', pairs:[{out:'Nile',inn:'Egypt'},{out:'Amazon',inn:'Brazil'},{out:'Thames',inn:'UK'},{out:'Seine',inn:'France'},{out:'Ganges',inn:'India'},{out:'Yangtze',inn:'China'}]},
+    { hub:'Country → official language', pairs:[{out:'Brazil',inn:'Portuguese'},{out:'Austria',inn:'German'},{out:'Egypt',inn:'Arabic'},{out:'Mexico',inn:'Spanish'},{out:'Japan',inn:'Japanese'},{out:'Iran',inn:'Persian'}]},
+    { hub:'Flag → country', pairs:[{out:{img:'https://flagcdn.com/w40/sa.png'},inn:'Saudi Arabia'},{out:{img:'https://flagcdn.com/w40/ae.png'},inn:'UAE'},{out:{img:'https://flagcdn.com/w40/ng.png'},inn:'Nigeria'},{out:{img:'https://flagcdn.com/w40/ke.png'},inn:'Kenya'},{out:{img:'https://flagcdn.com/w40/ph.png'},inn:'Philippines'},{out:{img:'https://flagcdn.com/w40/my.png'},inn:'Malaysia'}]},
+    { hub:'Capital → country', pairs:[{out:'Madrid',inn:'Spain'},{out:'Rome',inn:'Italy'},{out:'Athens',inn:'Greece'},{out:'Lisbon',inn:'Portugal'},{out:'Vienna',inn:'Austria'},{out:'Oslo',inn:'Norway'}]},
+    { hub:'Country → continent', pairs:[{out:'Kenya',inn:'Africa'},{out:'Thailand',inn:'Asia'},{out:'Peru',inn:'South America'},{out:'Poland',inn:'Europe'},{out:'Fiji',inn:'Oceania'},{out:'Cuba',inn:'North America'}]},
+    { hub:'Flag → country', pairs:[{out:{img:'https://flagcdn.com/w40/co.png'},inn:'Colombia'},{out:{img:'https://flagcdn.com/w40/pe.png'},inn:'Peru'},{out:{img:'https://flagcdn.com/w40/cl.png'},inn:'Chile'},{out:{img:'https://flagcdn.com/w40/ru.png'},inn:'Russia'},{out:{img:'https://flagcdn.com/w40/cz.png'},inn:'Czechia'},{out:{img:'https://flagcdn.com/w40/hu.png'},inn:'Hungary'}]},
+    { hub:'Landmark → country', pairs:[{out:'Christ the Redeemer',inn:'Brazil'},{out:'Machu Picchu',inn:'Peru'},{out:'Sagrada Família',inn:'Spain'},{out:'Acropolis',inn:'Greece'},{out:'Petra',inn:'Jordan'},{out:'Angkor Wat',inn:'Cambodia'}]},
+    { hub:'Country → capital', pairs:[{out:'Morocco',inn:'Rabat'},{out:'Kazakhstan',inn:'Astana'},{out:'Vietnam',inn:'Hanoi'},{out:'Pakistan',inn:'Islamabad'},{out:'Myanmar',inn:'Naypyidaw'},{out:'Sri Lanka',inn:'Colombo'}]},
+    { hub:'Flag → country', pairs:[{out:{img:'https://flagcdn.com/w40/ma.png'},inn:'Morocco'},{out:{img:'https://flagcdn.com/w40/sg.png'},inn:'Singapore'},{out:{img:'https://flagcdn.com/w40/nz.png'},inn:'New Zealand'},{out:{img:'https://flagcdn.com/w40/ch.png'},inn:'Switzerland'},{out:{img:'https://flagcdn.com/w40/th.png'},inn:'Thailand'},{out:{img:'https://flagcdn.com/w40/id.png'},inn:'Indonesia'}]},
+    { hub:'Currency → country', pairs:[{out:'Baht',inn:'Thailand'},{out:'Dirham',inn:'UAE'},{out:'Ringgit',inn:'Malaysia'},{out:'Zloty',inn:'Poland'},{out:'Forint',inn:'Hungary'},{out:'Rupiah',inn:'Indonesia'}]},
+    { hub:'Mountain → country', pairs:[{out:'Everest',inn:'Nepal'},{out:'Kilimanjaro',inn:'Tanzania'},{out:'Fuji',inn:'Japan'},{out:'Matterhorn',inn:'Switzerland'},{out:'Denali',inn:'USA'},{out:'Aconcagua',inn:'Argentina'}]},
+    { hub:'Country → bordering sea', pairs:[{out:'Egypt',inn:'Red Sea'},{out:'Italy',inn:'Mediterranean'},{out:'Norway',inn:'North Sea'},{out:'Japan',inn:'Pacific'},{out:'Turkey',inn:'Black Sea'},{out:'Australia',inn:'Coral Sea'}]},
+    { hub:'Flag → country', pairs:[{out:{img:'https://flagcdn.com/w40/pt.png'},inn:'Portugal'},{out:{img:'https://flagcdn.com/w40/vn.png'},inn:'Vietnam'},{out:{img:'https://flagcdn.com/w40/kz.png'},inn:'Kazakhstan'},{out:{img:'https://flagcdn.com/w40/lk.png'},inn:'Sri Lanka'},{out:{img:'https://flagcdn.com/w40/pk.png'},inn:'Pakistan'},{out:{img:'https://flagcdn.com/w40/ua.png'},inn:'Ukraine'}]},
+    { hub:'Capital → country', pairs:[{out:'Nairobi',inn:'Kenya'},{out:'Bogotá',inn:'Colombia'},{out:'Hanoi',inn:'Vietnam'},{out:'Tehran',inn:'Iran'},{out:'Helsinki',inn:'Finland'},{out:'Baku',inn:'Azerbaijan'}]},
+    { hub:'Small nation → capital', pairs:[{out:'Malta',inn:'Valletta'},{out:'Iceland',inn:'Reykjavík'},{out:'Luxembourg',inn:'Luxembourg City'},{out:'Bhutan',inn:'Thimphu'},{out:'Brunei',inn:'Bandar Seri Begawan'},{out:'Slovenia',inn:'Ljubljana'}]},
+    { hub:'Flag → country', pairs:[{out:{img:'https://flagcdn.com/w40/is.png'},inn:'Iceland'},{out:{img:'https://flagcdn.com/w40/mt.png'},inn:'Malta'},{out:{img:'https://flagcdn.com/w40/lu.png'},inn:'Luxembourg'},{out:{img:'https://flagcdn.com/w40/si.png'},inn:'Slovenia'},{out:{img:'https://flagcdn.com/w40/hr.png'},inn:'Croatia'},{out:{img:'https://flagcdn.com/w40/rs.png'},inn:'Serbia'}]},
+    { hub:'Country → former name', pairs:[{out:'Iran',inn:'Persia'},{out:'Thailand',inn:'Siam'},{out:'Sri Lanka',inn:'Ceylon'},{out:'Ethiopia',inn:'Abyssinia'},{out:'Myanmar',inn:'Burma'},{out:'Eswatini',inn:'Swaziland'}]},
+    { hub:'Desert → country', pairs:[{out:'Sahara',inn:'Algeria'},{out:'Gobi',inn:'Mongolia'},{out:'Atacama',inn:'Chile'},{out:'Kalahari',inn:'Botswana'},{out:'Mojave',inn:'USA'},{out:'Thar',inn:'India'}]},
+    { hub:'Currency → country', pairs:[{out:'Tenge',inn:'Kazakhstan'},{out:'Dong',inn:'Vietnam'},{out:'Hryvnia',inn:'Ukraine'},{out:'Birr',inn:'Ethiopia'},{out:'Naira',inn:'Nigeria'},{out:'Taka',inn:'Bangladesh'}]},
+  ],
+
+  /* ═══════════════ SPORTS MIX — 30 levels ═══════════════ */
+  sports: [
+    { hub:'Athlete → sport', pairs:[{out:'Federer',inn:'Tennis'},{out:'Bolt',inn:'Athletics'},{out:'Phelps',inn:'Swimming'},{out:'Djokovic',inn:'Tennis'},{out:'Biles',inn:'Gymnastics'},{out:'Hamilton',inn:'F1'}]},
+    { hub:'Sport → governing body', pairs:[{out:'Football',inn:'FIFA'},{out:'Tennis (men)',inn:'ATP'},{out:'Olympics',inn:'IOC'},{out:'F1',inn:'FIA'},{out:'Athletics',inn:'World Athletics'},{out:'Basketball',inn:'FIBA'}]},
+    { hub:'NBA legend → position', pairs:[{out:'LeBron James',inn:'Forward'},{out:'Stephen Curry',inn:'Guard'},{out:'Shaq',inn:'Center'},{out:'Magic Johnson',inn:'Guard'},{out:'Tim Duncan',inn:'Power Forward'},{out:'Kareem',inn:'Center'}]},
+    { hub:'Team → city (NBA)', pairs:[{out:'Lakers',inn:'Los Angeles'},{out:'Celtics',inn:'Boston'},{out:'Bulls',inn:'Chicago'},{out:'Warriors',inn:'San Francisco'},{out:'Heat',inn:'Miami'},{out:'Knicks',inn:'New York'}]},
+    { hub:'Sport → number of players', pairs:[{out:'Football',inn:'11'},{out:'Basketball',inn:'5'},{out:'Volleyball',inn:'6'},{out:'Rugby Union',inn:'15'},{out:'Cricket',inn:'11'},{out:'Ice Hockey',inn:'6'}]},
+    { hub:'Tennis Slam → surface', pairs:[{out:'Wimbledon',inn:'Grass'},{out:'French Open',inn:'Clay'},{out:'US Open',inn:'Hard'},{out:'Australian Open',inn:'Hard'},{out:'Monte Carlo',inn:'Clay'},{out:'Queen\'s',inn:'Grass'}]},
+    { hub:'Athlete → country', pairs:[{out:'Usain Bolt',inn:'Jamaica'},{out:'Serena Williams',inn:'USA'},{out:'Nadal',inn:'Spain'},{out:'Messi',inn:'Argentina'},{out:'Federer',inn:'Switzerland'},{out:'Kipchoge',inn:'Kenya'}]},
+    { hub:'F1 driver → team (2024)', pairs:[{out:'Verstappen',inn:'Red Bull'},{out:'Hamilton',inn:'Mercedes'},{out:'Leclerc',inn:'Ferrari'},{out:'Norris',inn:'McLaren'},{out:'Alonso',inn:'Aston Martin'},{out:'Russell',inn:'Mercedes'}]},
+    { hub:'Olympics host → year', pairs:[{out:'Paris',inn:'2024'},{out:'Tokyo',inn:'2020'},{out:'Rio',inn:'2016'},{out:'London',inn:'2012'},{out:'Beijing',inn:'2008'},{out:'Athens',inn:'2004'}]},
+    { hub:'Sport → famous trophy', pairs:[{out:'Tennis',inn:'Davis Cup'},{out:'Golf',inn:'Ryder Cup'},{out:'Rugby',inn:'Webb Ellis Cup'},{out:'Sailing',inn:'America\'s Cup'},{out:'Cricket',inn:'The Ashes'},{out:'Cycling',inn:'Tour de France'}]},
+    { hub:'Boxer → division/era', pairs:[{out:'Muhammad Ali',inn:'Heavyweight'},{out:'Mike Tyson',inn:'Heavyweight'},{out:'Floyd Mayweather',inn:'Welterweight'},{out:'Canelo',inn:'Super Middleweight'},{out:'Manny Pacquiao',inn:'Welterweight'},{out:'Tyson Fury',inn:'Heavyweight'}]},
+    { hub:'Team → sport', pairs:[{out:'New York Yankees',inn:'Baseball'},{out:'New England Patriots',inn:'NFL'},{out:'All Blacks',inn:'Rugby'},{out:'Chicago Bulls',inn:'Basketball'},{out:'Montreal Canadiens',inn:'Ice Hockey'},{out:'Mumbai Indians',inn:'Cricket'}]},
+    { hub:'Marathon record → holder', pairs:[{out:'Men\'s WR',inn:'Kelvin Kiptum'},{out:'4-min mile',inn:'Roger Bannister'},{out:'100m WR',inn:'Usain Bolt'},{out:'Most Olympic golds',inn:'Michael Phelps'},{out:'Long jump WR',inn:'Mike Powell'},{out:'High jump WR',inn:'Javier Sotomayor'}]},
+    { hub:'Stadium → team', pairs:[{out:'Camp Nou',inn:'Barcelona'},{out:'Madison Sq. Garden',inn:'Knicks'},{out:'Wembley',inn:'England'},{out:'Maracanã',inn:'Brazil'},{out:'Lord\'s',inn:'England Cricket'},{out:'Yankee Stadium',inn:'Yankees'}]},
+    { hub:'Golfer → major wins era', pairs:[{out:'Tiger Woods',inn:'15 majors'},{out:'Jack Nicklaus',inn:'18 majors'},{out:'Rory McIlroy',inn:'4 majors'},{out:'Phil Mickelson',inn:'6 majors'},{out:'Gary Player',inn:'9 majors'},{out:'Arnold Palmer',inn:'7 majors'}]},
+    { hub:'Sport → origin country', pairs:[{out:'Basketball',inn:'USA'},{out:'Judo',inn:'Japan'},{out:'Cricket',inn:'England'},{out:'Taekwondo',inn:'South Korea'},{out:'Badminton',inn:'England'},{out:'Capoeira',inn:'Brazil'}]},
+    { hub:'NFL team → city', pairs:[{out:'Cowboys',inn:'Dallas'},{out:'Packers',inn:'Green Bay'},{out:'Patriots',inn:'New England'},{out:'49ers',inn:'San Francisco'},{out:'Chiefs',inn:'Kansas City'},{out:'Bears',inn:'Chicago'}]},
+    { hub:'Cricketer → country', pairs:[{out:'Sachin Tendulkar',inn:'India'},{out:'Virat Kohli',inn:'India'},{out:'Ben Stokes',inn:'England'},{out:'Steve Smith',inn:'Australia'},{out:'Babar Azam',inn:'Pakistan'},{out:'Kane Williamson',inn:'New Zealand'}]},
+    { hub:'Coach/Manager → team', pairs:[{out:'Phil Jackson',inn:'Bulls/Lakers'},{out:'Bill Belichick',inn:'Patriots'},{out:'Gregg Popovich',inn:'Spurs'},{out:'Pat Riley',inn:'Heat'},{out:'Steve Kerr',inn:'Warriors'},{out:'Erik Spoelstra',inn:'Heat'}]},
+    { hub:'Athlete → jersey number', pairs:[{out:'Michael Jordan',inn:'23'},{out:'Kobe Bryant',inn:'24'},{out:'LeBron James',inn:'23'},{out:'Tom Brady',inn:'12'},{out:'Lionel Messi',inn:'10'},{out:'Wayne Gretzky',inn:'99'}]},
+    { hub:'Cycling race → country', pairs:[{out:'Tour de France',inn:'France'},{out:'Giro d\'Italia',inn:'Italy'},{out:'Vuelta a España',inn:'Spain'},{out:'Tour of Flanders',inn:'Belgium'},{out:'Amstel Gold Race',inn:'Netherlands'},{out:'Tour de Suisse',inn:'Switzerland'}]},
+    { hub:'Winter sport → equipment', pairs:[{out:'Skiing',inn:'Skis'},{out:'Curling',inn:'Stone & broom'},{out:'Bobsleigh',inn:'Sled'},{out:'Figure Skating',inn:'Skates'},{out:'Biathlon',inn:'Rifle & skis'},{out:'Luge',inn:'Sled'}]},
+    { hub:'Grand Slam count → player', pairs:[{out:'24 (W)',inn:'Margaret Court'},{out:'23 (W)',inn:'Serena Williams'},{out:'24 (M)',inn:'Djokovic'},{out:'22 (M)',inn:'Nadal'},{out:'20 (M)',inn:'Federer'},{out:'7 (W)',inn:'Venus Williams'}]},
+    { hub:'Sport → field/court name', pairs:[{out:'Boxing',inn:'Ring'},{out:'Tennis',inn:'Court'},{out:'Golf',inn:'Course'},{out:'Cricket',inn:'Pitch'},{out:'Swimming',inn:'Pool'},{out:'Athletics',inn:'Track'}]},
+    { hub:'Olympic legend → sport', pairs:[{out:'Carl Lewis',inn:'Athletics'},{out:'Nadia Comăneci',inn:'Gymnastics'},{out:'Jesse Owens',inn:'Athletics'},{out:'Mark Spitz',inn:'Swimming'},{out:'Larisa Latynina',inn:'Gymnastics'},{out:'Bob Beamon',inn:'Long Jump'}]},
+    { hub:'F1 champion → year', pairs:[{out:'Verstappen',inn:'2023'},{out:'Verstappen',inn:'2021'},{out:'Hamilton',inn:'2020'},{out:'Rosberg',inn:'2016'},{out:'Vettel',inn:'2013'},{out:'Schumacher',inn:'2004'}]},
+    { hub:'Cricket term → meaning', pairs:[{out:'Century',inn:'100 runs'},{out:'Duck',inn:'0 runs'},{out:'Hat-trick',inn:'3 wickets in a row'},{out:'Maiden',inn:'No-run over'},{out:'Yorker',inn:'Full toss at feet'},{out:'Googly',inn:'Deceptive spin'}]},
+    { hub:'Obscure sport → origin', pairs:[{out:'Sepak Takraw',inn:'Southeast Asia'},{out:'Hurling',inn:'Ireland'},{out:'Kabaddi',inn:'India'},{out:'Pelota',inn:'Spain'},{out:'Sumo',inn:'Japan'},{out:'Lacrosse',inn:'North America'}]},
+    { hub:'Heisman/MVP → sport context', pairs:[{out:'Heisman',inn:'College Football'},{out:'Conn Smythe',inn:'NHL Playoffs'},{out:'Cy Young',inn:'MLB Pitching'},{out:'Ballon d\'Or',inn:'Football'},{out:'NBA MVP',inn:'Basketball'},{out:'Brownlow',inn:'AFL'}]},
+    { hub:'Record holder → discipline', pairs:[{out:'Eliud Kipchoge',inn:'Marathon'},{out:'Armand Duplantis',inn:'Pole Vault'},{out:'Florence Griffith-Joyner',inn:'100m (W)'},{out:'Wayne Gretzky',inn:'NHL Points'},{out:'Cristiano Ronaldo',inn:'Intl Goals'},{out:'Jahangir Khan',inn:'Squash'}]},
+  ],
+
+  /* ═══════════════ VIDEO GAMES — 30 levels ═══════════════ */
+  games: [
+    { hub:'Game → developer', pairs:[{out:'Minecraft',inn:'Mojang'},{out:'Fortnite',inn:'Epic Games'},{out:'GTA V',inn:'Rockstar'},{out:'FIFA',inn:'EA Sports'},{out:'Zelda',inn:'Nintendo'},{out:'Halo',inn:'Bungie'}]},
+    { hub:'Character → game', pairs:[{out:'Mario',inn:'Super Mario'},{out:'Master Chief',inn:'Halo'},{out:'Kratos',inn:'God of War'},{out:'Link',inn:'Zelda'},{out:'Lara Croft',inn:'Tomb Raider'},{out:'Sonic',inn:'Sonic'}]},
+    { hub:'Console → maker', pairs:[{out:'PlayStation',inn:'Sony'},{out:'Xbox',inn:'Microsoft'},{out:'Switch',inn:'Nintendo'},{out:'Game Boy',inn:'Nintendo'},{out:'Dreamcast',inn:'Sega'},{out:'Steam Deck',inn:'Valve'}]},
+    { hub:'Game → genre', pairs:[{out:'Tetris',inn:'Puzzle'},{out:'FIFA',inn:'Sports'},{out:'Call of Duty',inn:'Shooter'},{out:'Civilization',inn:'Strategy'},{out:'The Sims',inn:'Simulation'},{out:'Street Fighter',inn:'Fighting'}]},
+    { hub:'Game → release year', pairs:[{out:'Minecraft',inn:'2011'},{out:'Fortnite',inn:'2017'},{out:'Pac-Man',inn:'1980'},{out:'Tetris',inn:'1984'},{out:'GTA V',inn:'2013'},{out:'Elden Ring',inn:'2022'}]},
+    { hub:'Series → publisher', pairs:[{out:'Mario',inn:'Nintendo'},{out:'Call of Duty',inn:'Activision'},{out:'Assassin\'s Creed',inn:'Ubisoft'},{out:'The Witcher',inn:'CD Projekt'},{out:'Final Fantasy',inn:'Square Enix'},{out:'Gran Turismo',inn:'Sony'}]},
+    { hub:'Mascot → company', pairs:[{out:'Mario',inn:'Nintendo'},{out:'Sonic',inn:'Sega'},{out:'Crash Bandicoot',inn:'Naughty Dog'},{out:'Master Chief',inn:'Xbox'},{out:'Kratos',inn:'Sony'},{out:'Pikachu',inn:'Pokémon'}]},
+    { hub:'Battle royale → studio', pairs:[{out:'Fortnite',inn:'Epic'},{out:'PUBG',inn:'Krafton'},{out:'Apex Legends',inn:'Respawn'},{out:'Warzone',inn:'Activision'},{out:'Fall Guys',inn:'Mediatonic'},{out:'Valorant',inn:'Riot'}]},
+    { hub:'Game → setting world', pairs:[{out:'The Witcher 3',inn:'The Continent'},{out:'Skyrim',inn:'Tamriel'},{out:'GTA V',inn:'Los Santos'},{out:'Red Dead 2',inn:'Wild West'},{out:'Cyberpunk 2077',inn:'Night City'},{out:'Hyrule',inn:'Zelda'}]},
+    { hub:'Esports title → genre', pairs:[{out:'League of Legends',inn:'MOBA'},{out:'CS:GO',inn:'FPS'},{out:'Dota 2',inn:'MOBA'},{out:'Rocket League',inn:'Sports'},{out:'StarCraft',inn:'RTS'},{out:'Overwatch',inn:'Hero Shooter'}]},
+    { hub:'Game → developer', pairs:[{out:'The Last of Us',inn:'Naughty Dog'},{out:'God of War',inn:'Santa Monica'},{out:'Horizon',inn:'Guerrilla'},{out:'Bloodborne',inn:'FromSoftware'},{out:'Spider-Man',inn:'Insomniac'},{out:'Ghost of Tsushima',inn:'Sucker Punch'}]},
+    { hub:'RPG → studio', pairs:[{out:'Elden Ring',inn:'FromSoftware'},{out:'Skyrim',inn:'Bethesda'},{out:'Baldur\'s Gate 3',inn:'Larian'},{out:'Persona 5',inn:'Atlus'},{out:'Mass Effect',inn:'BioWare'},{out:'Diablo',inn:'Blizzard'}]},
+    { hub:'Weapon/item → game', pairs:[{out:'Master Sword',inn:'Zelda'},{out:'Portal Gun',inn:'Portal'},{out:'Energy Sword',inn:'Halo'},{out:'Buster Sword',inn:'Final Fantasy VII'},{out:'Gravity Gun',inn:'Half-Life 2'},{out:'Keyblade',inn:'Kingdom Hearts'}]},
+    { hub:'Map/location → game', pairs:[{out:'Dust II',inn:'CS:GO'},{out:'Summoner\'s Rift',inn:'League of Legends'},{out:'Tilted Towers',inn:'Fortnite'},{out:'Erangel',inn:'PUBG'},{out:'Nuketown',inn:'Call of Duty'},{out:'Haven',inn:'Valorant'}]},
+    { hub:'Nintendo franchise → debut decade', pairs:[{out:'Mario',inn:'1980s'},{out:'Zelda',inn:'1980s'},{out:'Pokémon',inn:'1990s'},{out:'Splatoon',inn:'2010s'},{out:'Animal Crossing',inn:'2000s'},{out:'Metroid',inn:'1980s'}]},
+    { hub:'Indie game → developer', pairs:[{out:'Stardew Valley',inn:'ConcernedApe'},{out:'Undertale',inn:'Toby Fox'},{out:'Hollow Knight',inn:'Team Cherry'},{out:'Celeste',inn:'Maddy Makes'},{out:'Hades',inn:'Supergiant'},{out:'Among Us',inn:'InnerSloth'}]},
+    { hub:'Game → protagonist', pairs:[{out:'Uncharted',inn:'Nathan Drake'},{out:'Metal Gear',inn:'Solid Snake'},{out:'Half-Life',inn:'Gordon Freeman'},{out:'BioShock',inn:'Jack'},{out:'Mass Effect',inn:'Shepard'},{out:'Witcher',inn:'Geralt'}]},
+    { hub:'Genre → famous example', pairs:[{out:'Soulslike',inn:'Dark Souls'},{out:'Metroidvania',inn:'Hollow Knight'},{out:'Roguelike',inn:'Hades'},{out:'Sandbox',inn:'Minecraft'},{out:'Visual Novel',inn:'Doki Doki'},{out:'Auto-battler',inn:'TFT'}]},
+    { hub:'Game studio → country', pairs:[{out:'FromSoftware',inn:'Japan'},{out:'CD Projekt',inn:'Poland'},{out:'Ubisoft',inn:'France'},{out:'Mojang',inn:'Sweden'},{out:'Rockstar',inn:'USA/UK'},{out:'Larian',inn:'Belgium'}]},
+    { hub:'GOTY winner → year', pairs:[{out:'Baldur\'s Gate 3',inn:'2023'},{out:'Elden Ring',inn:'2022'},{out:'It Takes Two',inn:'2021'},{out:'The Last of Us II',inn:'2020'},{out:'Sekiro',inn:'2019'},{out:'God of War',inn:'2018'}]},
+    { hub:'Retro game → year', pairs:[{out:'Pong',inn:'1972'},{out:'Space Invaders',inn:'1978'},{out:'Pac-Man',inn:'1980'},{out:'Donkey Kong',inn:'1981'},{out:'Super Mario Bros',inn:'1985'},{out:'Doom',inn:'1993'}]},
+    { hub:'Composer → game music', pairs:[{out:'Koji Kondo',inn:'Mario/Zelda'},{out:'Nobuo Uematsu',inn:'Final Fantasy'},{out:'Mick Gordon',inn:'Doom'},{out:'Jeremy Soule',inn:'Skyrim'},{out:'Yoko Shimomura',inn:'Kingdom Hearts'},{out:'Darren Korb',inn:'Hades'}]},
+    { hub:'Fighting game → studio', pairs:[{out:'Street Fighter',inn:'Capcom'},{out:'Tekken',inn:'Bandai Namco'},{out:'Mortal Kombat',inn:'NetherRealm'},{out:'Smash Bros',inn:'Nintendo'},{out:'Guilty Gear',inn:'Arc System Works'},{out:'Soulcalibur',inn:'Bandai Namco'}]},
+    { hub:'MMO → developer', pairs:[{out:'World of Warcraft',inn:'Blizzard'},{out:'Final Fantasy XIV',inn:'Square Enix'},{out:'Guild Wars 2',inn:'ArenaNet'},{out:'Runescape',inn:'Jagex'},{out:'EVE Online',inn:'CCP'},{out:'Elder Scrolls Online',inn:'ZeniMax'}]},
+    { hub:'Console → release year', pairs:[{out:'PS5',inn:'2020'},{out:'Switch',inn:'2017'},{out:'PS4',inn:'2013'},{out:'Wii',inn:'2006'},{out:'Xbox 360',inn:'2005'},{out:'PS2',inn:'2000'}]},
+    { hub:'Obscure classic → platform', pairs:[{out:'EarthBound',inn:'SNES'},{out:'Shenmue',inn:'Dreamcast'},{out:'Panzer Dragoon',inn:'Saturn'},{out:'Ico',inn:'PS2'},{out:'Beyond Good & Evil',inn:'GameCube/PS2'},{out:'Jet Set Radio',inn:'Dreamcast'}]},
+    { hub:'Engine → notable game', pairs:[{out:'Unreal Engine',inn:'Fortnite'},{out:'Unity',inn:'Hollow Knight'},{out:'RE Engine',inn:'Resident Evil'},{out:'Creation Engine',inn:'Skyrim'},{out:'Source',inn:'Half-Life 2'},{out:'Frostbite',inn:'Battlefield'}]},
+    { hub:'JRPG → studio', pairs:[{out:'Persona',inn:'Atlus'},{out:'Dragon Quest',inn:'Square Enix'},{out:'Tales of',inn:'Bandai Namco'},{out:'Xenoblade',inn:'Monolith Soft'},{out:'Fire Emblem',inn:'Intelligent Systems'},{out:'Nier',inn:'PlatinumGames'}]},
+    { hub:'Speedrun classic → genre', pairs:[{out:'Super Metroid',inn:'Metroidvania'},{out:'Ocarina of Time',inn:'Action RPG'},{out:'Celeste',inn:'Platformer'},{out:'Doom Eternal',inn:'FPS'},{out:'Hollow Knight',inn:'Metroidvania'},{out:'Portal',inn:'Puzzle'}]},
+    { hub:'Director → game', pairs:[{out:'Hideo Kojima',inn:'Metal Gear'},{out:'Shigeru Miyamoto',inn:'Mario'},{out:'Hidetaka Miyazaki',inn:'Dark Souls'},{out:'Todd Howard',inn:'Skyrim'},{out:'Neil Druckmann',inn:'The Last of Us'},{out:'Sid Meier',inn:'Civilization'}]},
+  ],
+
+  /* ═══════════════ HISTORY — 30 levels ═══════════════ */
+  history: [
+    { hub:'Event → year', pairs:[{out:'Moon Landing',inn:'1969'},{out:'WW2 ends',inn:'1945'},{out:'French Revolution',inn:'1789'},{out:'9/11',inn:'2001'},{out:'Berlin Wall falls',inn:'1989'},{out:'Titanic sinks',inn:'1912'}]},
+    { hub:'Inventor → invention', pairs:[{out:'Edison',inn:'Light bulb'},{out:'Bell',inn:'Telephone'},{out:'Wright Bros',inn:'Airplane'},{out:'Gutenberg',inn:'Printing press'},{out:'Tesla',inn:'AC motor'},{out:'Marconi',inn:'Radio'}]},
+    { hub:'Explorer → discovery/voyage', pairs:[{out:'Columbus',inn:'Americas'},{out:'Magellan',inn:'Circumnavigation'},{out:'Marco Polo',inn:'Asia routes'},{out:'Vasco da Gama',inn:'Sea route to India'},{out:'Cook',inn:'Pacific/Australia'},{out:'Amundsen',inn:'South Pole'}]},
+    { hub:'Leader → country', pairs:[{out:'Churchill',inn:'UK'},{out:'Lincoln',inn:'USA'},{out:'Gandhi',inn:'India'},{out:'Mandela',inn:'South Africa'},{out:'De Gaulle',inn:'France'},{out:'Mao',inn:'China'}]},
+    { hub:'Ancient wonder → location', pairs:[{out:'Great Pyramid',inn:'Egypt'},{out:'Hanging Gardens',inn:'Babylon'},{out:'Colossus',inn:'Rhodes'},{out:'Lighthouse',inn:'Alexandria'},{out:'Temple of Artemis',inn:'Ephesus'},{out:'Statue of Zeus',inn:'Olympia'}]},
+    { hub:'War → time period', pairs:[{out:'WWI',inn:'1914-18'},{out:'WWII',inn:'1939-45'},{out:'Cold War',inn:'1947-91'},{out:'Vietnam War',inn:'1955-75'},{out:'American Civil War',inn:'1861-65'},{out:'Korean War',inn:'1950-53'}]},
+    { hub:'Empire → capital', pairs:[{out:'Roman',inn:'Rome'},{out:'Byzantine',inn:'Constantinople'},{out:'Ottoman',inn:'Istanbul'},{out:'Aztec',inn:'Tenochtitlan'},{out:'Inca',inn:'Cusco'},{out:'Persian',inn:'Persepolis'}]},
+    { hub:'Document → year', pairs:[{out:'Magna Carta',inn:'1215'},{out:'US Declaration',inn:'1776'},{out:'US Constitution',inn:'1787'},{out:'Emancipation',inn:'1863'},{out:'UN Charter',inn:'1945'},{out:'Treaty of Versailles',inn:'1919'}]},
+    { hub:'Leader → era/title', pairs:[{out:'Napoleon',inn:'French Emperor'},{out:'Julius Caesar',inn:'Roman Dictator'},{out:'Cleopatra',inn:'Egypt Pharaoh'},{out:'Genghis Khan',inn:'Mongol Khan'},{out:'Alexander',inn:'Macedonian King'},{out:'Catherine',inn:'Russian Empress'}]},
+    { hub:'Revolution → country', pairs:[{out:'October Revolution',inn:'Russia'},{out:'Cultural Revolution',inn:'China'},{out:'Industrial Revolution',inn:'Britain'},{out:'Iranian Revolution',inn:'Iran'},{out:'Cuban Revolution',inn:'Cuba'},{out:'Glorious Revolution',inn:'England'}]},
+    { hub:'Battle → war', pairs:[{out:'Waterloo',inn:'Napoleonic'},{out:'Gettysburg',inn:'US Civil War'},{out:'Stalingrad',inn:'WWII'},{out:'Hastings',inn:'Norman Conquest'},{out:'Normandy',inn:'WWII'},{out:'Thermopylae',inn:'Greco-Persian'}]},
+    { hub:'Civilization → river', pairs:[{out:'Egypt',inn:'Nile'},{out:'Mesopotamia',inn:'Tigris-Euphrates'},{out:'Indus Valley',inn:'Indus'},{out:'Ancient China',inn:'Yellow River'},{out:'Roman',inn:'Tiber'},{out:'Maya',inn:'Usumacinta'}]},
+    { hub:'Discovery → scientist', pairs:[{out:'Gravity',inn:'Newton'},{out:'Evolution',inn:'Darwin'},{out:'Relativity',inn:'Einstein'},{out:'Radioactivity',inn:'Marie Curie'},{out:'Penicillin',inn:'Fleming'},{out:'Heliocentrism',inn:'Copernicus'}]},
+    { hub:'Treaty → outcome', pairs:[{out:'Versailles',inn:'Ended WWI'},{out:'Westphalia',inn:'Ended 30 Years\' War'},{out:'Tordesillas',inn:'Split New World'},{out:'Paris 1783',inn:'US Independence'},{out:'Maastricht',inn:'Created EU'},{out:'Nanking',inn:'Ceded Hong Kong'}]},
+    { hub:'Assassination → figure', pairs:[{out:'1865',inn:'Lincoln'},{out:'1963',inn:'JFK'},{out:'1948',inn:'Gandhi'},{out:'44 BC',inn:'Julius Caesar'},{out:'1914',inn:'Franz Ferdinand'},{out:'1968',inn:'MLK'}]},
+    { hub:'Pharaoh/ruler → achievement', pairs:[{out:'Tutankhamun',inn:'Famous tomb'},{out:'Ramesses II',inn:'Abu Simbel'},{out:'Hammurabi',inn:'Law code'},{out:'Ashoka',inn:'Spread Buddhism'},{out:'Qin Shi Huang',inn:'Unified China'},{out:'Charlemagne',inn:'Holy Roman Emperor'}]},
+    { hub:'Era → defining feature', pairs:[{out:'Renaissance',inn:'Art revival'},{out:'Enlightenment',inn:'Reason & science'},{out:'Middle Ages',inn:'Feudalism'},{out:'Bronze Age',inn:'Bronze tools'},{out:'Age of Exploration',inn:'Sea voyages'},{out:'Industrial Age',inn:'Factories'}]},
+    { hub:'Explorer → nationality', pairs:[{out:'Columbus',inn:'Italian/Spanish'},{out:'Magellan',inn:'Portuguese'},{out:'Cook',inn:'British'},{out:'Zheng He',inn:'Chinese'},{out:'Ibn Battuta',inn:'Moroccan'},{out:'Leif Erikson',inn:'Norse'}]},
+    { hub:'Dynasty → country', pairs:[{out:'Ming',inn:'China'},{out:'Tudor',inn:'England'},{out:'Romanov',inn:'Russia'},{out:'Habsburg',inn:'Austria'},{out:'Mughal',inn:'India'},{out:'Tokugawa',inn:'Japan'}]},
+    { hub:'Cold War event → year', pairs:[{out:'Cuban Missile Crisis',inn:'1962'},{out:'Berlin Wall built',inn:'1961'},{out:'Sputnik',inn:'1957'},{out:'Fall of USSR',inn:'1991'},{out:'Korean War starts',inn:'1950'},{out:'Vietnam War ends',inn:'1975'}]},
+    { hub:'Philosopher → era/origin', pairs:[{out:'Socrates',inn:'Ancient Greece'},{out:'Confucius',inn:'Ancient China'},{out:'Kant',inn:'Enlightenment'},{out:'Aristotle',inn:'Ancient Greece'},{out:'Machiavelli',inn:'Renaissance Italy'},{out:'Nietzsche',inn:'19th c. Germany'}]},
+    { hub:'Plague/disaster → year', pairs:[{out:'Black Death peak',inn:'1347'},{out:'Great Fire of London',inn:'1666'},{out:'Spanish Flu',inn:'1918'},{out:'Lisbon Earthquake',inn:'1755'},{out:'Pompeii eruption',inn:'79 AD'},{out:'Chernobyl',inn:'1986'}]},
+    { hub:'Ancient city → civilization', pairs:[{out:'Petra',inn:'Nabataean'},{out:'Carthage',inn:'Phoenician'},{out:'Machu Picchu',inn:'Inca'},{out:'Knossos',inn:'Minoan'},{out:'Ur',inn:'Sumerian'},{out:'Teotihuacan',inn:'Mesoamerican'}]},
+    { hub:'Treaty/pact → year', pairs:[{out:'NATO founded',inn:'1949'},{out:'League of Nations',inn:'1920'},{out:'Treaty of Rome',inn:'1957'},{out:'Kyoto Protocol',inn:'1997'},{out:'Camp David Accords',inn:'1978'},{out:'Schengen',inn:'1985'}]},
+    { hub:'Monarch → reign era', pairs:[{out:'Elizabeth I',inn:'1558-1603'},{out:'Louis XIV',inn:'1643-1715'},{out:'Victoria',inn:'1837-1901'},{out:'Henry VIII',inn:'1509-1547'},{out:'Peter the Great',inn:'1682-1725'},{out:'Suleiman',inn:'1520-1566'}]},
+    { hub:'Lesser-known battle → year', pairs:[{out:'Agincourt',inn:'1415'},{out:'Lepanto',inn:'1571'},{out:'Tours',inn:'732'},{out:'Cannae',inn:'216 BC'},{out:'Bosworth',inn:'1485'},{out:'Trafalgar',inn:'1805'}]},
+    { hub:'Empire → fall year', pairs:[{out:'Western Roman',inn:'476'},{out:'Byzantine',inn:'1453'},{out:'Ottoman',inn:'1922'},{out:'Aztec',inn:'1521'},{out:'Inca',inn:'1533'},{out:'Austro-Hungarian',inn:'1918'}]},
+    { hub:'Historical text → author', pairs:[{out:'The Prince',inn:'Machiavelli'},{out:'The Republic',inn:'Plato'},{out:'Art of War',inn:'Sun Tzu'},{out:'Histories',inn:'Herodotus'},{out:'Leviathan',inn:'Hobbes'},{out:'The Wealth of Nations',inn:'Adam Smith'}]},
+    { hub:'Colonial power → former colony', pairs:[{out:'Britain',inn:'India'},{out:'France',inn:'Algeria'},{out:'Spain',inn:'Mexico'},{out:'Portugal',inn:'Brazil'},{out:'Belgium',inn:'Congo'},{out:'Netherlands',inn:'Indonesia'}]},
+    { hub:'Obscure ruler → empire', pairs:[{out:'Mansa Musa',inn:'Mali Empire'},{out:'Justinian',inn:'Byzantine'},{out:'Cyrus the Great',inn:'Persian'},{out:'Akbar',inn:'Mughal'},{out:'Kublai Khan',inn:'Yuan/Mongol'},{out:'Hatshepsut',inn:'Ancient Egypt'}]},
+  ],
+
+  /* ═══════════════ SCIENCE — 30 levels ═══════════════ */
+  science: [
+    { hub:'Element → symbol', pairs:[{out:'Gold',inn:'Au'},{out:'Iron',inn:'Fe'},{out:'Lead',inn:'Pb'},{out:'Silver',inn:'Ag'},{out:'Sodium',inn:'Na'},{out:'Potassium',inn:'K'}]},
+    { hub:'Planet → feature', pairs:[{out:'Mars',inn:'Red planet'},{out:'Jupiter',inn:'Largest'},{out:'Saturn',inn:'Rings'},{out:'Venus',inn:'Hottest'},{out:'Mercury',inn:'Closest to Sun'},{out:'Neptune',inn:'Windiest'}]},
+    { hub:'Organ → function', pairs:[{out:'Heart',inn:'Pumps blood'},{out:'Lungs',inn:'Breathing'},{out:'Liver',inn:'Detoxifies'},{out:'Kidneys',inn:'Filter waste'},{out:'Brain',inn:'Controls body'},{out:'Stomach',inn:'Digests food'}]},
+    { hub:'Scientist → discovery', pairs:[{out:'Newton',inn:'Gravity'},{out:'Einstein',inn:'Relativity'},{out:'Darwin',inn:'Evolution'},{out:'Curie',inn:'Radioactivity'},{out:'Mendel',inn:'Genetics'},{out:'Bohr',inn:'Atomic model'}]},
+    { hub:'SI unit → quantity', pairs:[{out:'Meter',inn:'Length'},{out:'Kilogram',inn:'Mass'},{out:'Second',inn:'Time'},{out:'Ampere',inn:'Current'},{out:'Kelvin',inn:'Temperature'},{out:'Mole',inn:'Amount'}]},
+    { hub:'Animal group → name', pairs:[{out:'Lions',inn:'Pride'},{out:'Wolves',inn:'Pack'},{out:'Crows',inn:'Murder'},{out:'Fish',inn:'School'},{out:'Geese',inn:'Gaggle'},{out:'Bees',inn:'Swarm'}]},
+    { hub:'Gas → chemical formula', pairs:[{out:'Water',inn:'H₂O'},{out:'Carbon dioxide',inn:'CO₂'},{out:'Oxygen',inn:'O₂'},{out:'Ammonia',inn:'NH₃'},{out:'Methane',inn:'CH₄'},{out:'Ozone',inn:'O₃'}]},
+    { hub:'Branch → study of', pairs:[{out:'Biology',inn:'Life'},{out:'Geology',inn:'Earth'},{out:'Astronomy',inn:'Space'},{out:'Botany',inn:'Plants'},{out:'Zoology',inn:'Animals'},{out:'Meteorology',inn:'Weather'}]},
+    { hub:'Body system → role', pairs:[{out:'Nervous',inn:'Signals'},{out:'Circulatory',inn:'Blood flow'},{out:'Respiratory',inn:'Gas exchange'},{out:'Digestive',inn:'Break food'},{out:'Skeletal',inn:'Support'},{out:'Immune',inn:'Defense'}]},
+    { hub:'Scientist → field', pairs:[{out:'Galileo',inn:'Astronomy'},{out:'Tesla',inn:'Electricity'},{out:'Pasteur',inn:'Microbiology'},{out:'Hawking',inn:'Cosmology'},{out:'Faraday',inn:'Electromagnetism'},{out:'Lavoisier',inn:'Chemistry'}]},
+    { hub:'Element → symbol (harder)', pairs:[{out:'Tungsten',inn:'W'},{out:'Mercury',inn:'Hg'},{out:'Tin',inn:'Sn'},{out:'Antimony',inn:'Sb'},{out:'Potassium',inn:'K'},{out:'Copper',inn:'Cu'}]},
+    { hub:'Bone → location', pairs:[{out:'Femur',inn:'Thigh'},{out:'Humerus',inn:'Upper arm'},{out:'Clavicle',inn:'Collarbone'},{out:'Patella',inn:'Knee'},{out:'Sternum',inn:'Chest'},{out:'Scapula',inn:'Shoulder'}]},
+    { hub:'Phenomenon → cause', pairs:[{out:'Rainbow',inn:'Light refraction'},{out:'Thunder',inn:'Lightning heat'},{out:'Tides',inn:'Moon\'s gravity'},{out:'Aurora',inn:'Solar particles'},{out:'Eclipse',inn:'Shadow alignment'},{out:'Seasons',inn:'Earth\'s tilt'}]},
+    { hub:'Theory → scientist', pairs:[{out:'Big Bang',inn:'Lemaître'},{out:'Heliocentrism',inn:'Copernicus'},{out:'Plate tectonics',inn:'Wegener'},{out:'Quantum theory',inn:'Planck'},{out:'Germ theory',inn:'Pasteur'},{out:'Natural selection',inn:'Darwin'}]},
+    { hub:'Particle → property', pairs:[{out:'Proton',inn:'Positive'},{out:'Electron',inn:'Negative'},{out:'Neutron',inn:'Neutral'},{out:'Photon',inn:'Light'},{out:'Neutrino',inn:'Near-massless'},{out:'Quark',inn:'Builds protons'}]},
+    { hub:'Vitamin → source/role', pairs:[{out:'Vitamin C',inn:'Citrus'},{out:'Vitamin D',inn:'Sunlight'},{out:'Vitamin A',inn:'Carrots'},{out:'Vitamin B12',inn:'Meat'},{out:'Vitamin K',inn:'Clotting'},{out:'Iron',inn:'Spinach'}]},
+    { hub:'Chemical → common name', pairs:[{out:'NaCl',inn:'Salt'},{out:'NaHCO₃',inn:'Baking soda'},{out:'CaCO₃',inn:'Limestone'},{out:'H₂SO₄',inn:'Sulfuric acid'},{out:'NaOH',inn:'Lye'},{out:'C₆H₁₂O₆',inn:'Glucose'}]},
+    { hub:'Force → definition', pairs:[{out:'Gravity',inn:'Mass attraction'},{out:'Friction',inn:'Opposes motion'},{out:'Magnetism',inn:'Magnetic pull'},{out:'Tension',inn:'Pulling force'},{out:'Buoyancy',inn:'Upward in fluid'},{out:'Inertia',inn:'Resists change'}]},
+    { hub:'Layer → location', pairs:[{out:'Crust',inn:'Earth surface'},{out:'Mantle',inn:'Below crust'},{out:'Troposphere',inn:'Lowest air layer'},{out:'Stratosphere',inn:'Ozone layer'},{out:'Core',inn:'Earth center'},{out:'Ionosphere',inn:'Upper atmosphere'}]},
+    { hub:'Speed/constant → value', pairs:[{out:'Light speed',inn:'~300,000 km/s'},{out:'Sound (air)',inn:'~343 m/s'},{out:'Earth gravity',inn:'9.8 m/s²'},{out:'Water boiling',inn:'100°C'},{out:'Water freezing',inn:'0°C'},{out:'Body temp',inn:'37°C'}]},
+    { hub:'Discovery → year', pairs:[{out:'DNA structure',inn:'1953'},{out:'Penicillin',inn:'1928'},{out:'Periodic table',inn:'1869'},{out:'X-rays',inn:'1895'},{out:'Higgs boson',inn:'2012'},{out:'Electron',inn:'1897'}]},
+    { hub:'Cell part → function', pairs:[{out:'Nucleus',inn:'DNA control'},{out:'Mitochondria',inn:'Energy'},{out:'Ribosome',inn:'Protein synth'},{out:'Chloroplast',inn:'Photosynthesis'},{out:'Membrane',inn:'Barrier'},{out:'Golgi',inn:'Packaging'}]},
+    { hub:'Nobel laureate → field', pairs:[{out:'Marie Curie',inn:'Physics/Chem'},{out:'Einstein',inn:'Physics'},{out:'Watson & Crick',inn:'Medicine'},{out:'Feynman',inn:'Physics'},{out:'Pauling',inn:'Chemistry'},{out:'Fleming',inn:'Medicine'}]},
+    { hub:'Moon → planet', pairs:[{out:'Titan',inn:'Saturn'},{out:'Europa',inn:'Jupiter'},{out:'Phobos',inn:'Mars'},{out:'Io',inn:'Jupiter'},{out:'Triton',inn:'Neptune'},{out:'Ganymede',inn:'Jupiter'}]},
+    { hub:'Wave/spectrum → use', pairs:[{out:'X-ray',inn:'Imaging bones'},{out:'Microwave',inn:'Heating food'},{out:'Infrared',inn:'Thermal imaging'},{out:'UV',inn:'Sterilization'},{out:'Radio',inn:'Communication'},{out:'Gamma',inn:'Cancer therapy'}]},
+    { hub:'Mineral → hardness rank', pairs:[{out:'Diamond',inn:'10 (hardest)'},{out:'Talc',inn:'1 (softest)'},{out:'Quartz',inn:'7'},{out:'Corundum',inn:'9'},{out:'Gypsum',inn:'2'},{out:'Topaz',inn:'8'}]},
+    { hub:'Enzyme/hormone → role', pairs:[{out:'Insulin',inn:'Lowers blood sugar'},{out:'Adrenaline',inn:'Fight or flight'},{out:'Amylase',inn:'Breaks starch'},{out:'Melatonin',inn:'Sleep cycle'},{out:'Hemoglobin',inn:'Carries oxygen'},{out:'Dopamine',inn:'Reward signal'}]},
+    { hub:'Galaxy/object → type', pairs:[{out:'Milky Way',inn:'Spiral galaxy'},{out:'Andromeda',inn:'Spiral galaxy'},{out:'Betelgeuse',inn:'Red supergiant'},{out:'Sirius',inn:'Brightest star'},{out:'Halley',inn:'Comet'},{out:'Ceres',inn:'Dwarf planet'}]},
+    { hub:'Constant → symbol', pairs:[{out:'Speed of light',inn:'c'},{out:'Gravitational',inn:'G'},{out:'Planck',inn:'h'},{out:'Avogadro',inn:'Nₐ'},{out:'Boltzmann',inn:'k'},{out:'Pi',inn:'π'}]},
+    { hub:'Rare element → use', pairs:[{out:'Helium',inn:'Balloons/cooling'},{out:'Neon',inn:'Signs'},{out:'Uranium',inn:'Nuclear fuel'},{out:'Lithium',inn:'Batteries'},{out:'Silicon',inn:'Chips'},{out:'Platinum',inn:'Catalysts'}]},
+  ],
+
+  /* ═══════════════ FOOD & CULTURE — 30 levels ═══════════════ */
+  food: [
+    { hub:'Dish → origin', pairs:[{out:'Sushi',inn:'Japan'},{out:'Pizza',inn:'Italy'},{out:'Tacos',inn:'Mexico'},{out:'Croissant',inn:'France'},{out:'Falafel',inn:'Middle East'},{out:'Paella',inn:'Spain'}]},
+    { hub:'Drink → origin', pairs:[{out:'Espresso',inn:'Italy'},{out:'Sake',inn:'Japan'},{out:'Tequila',inn:'Mexico'},{out:'Champagne',inn:'France'},{out:'Vodka',inn:'Russia'},{out:'Whisky',inn:'Scotland'}]},
+    { hub:'Dish → main ingredient', pairs:[{out:'Guacamole',inn:'Avocado'},{out:'Hummus',inn:'Chickpeas'},{out:'Risotto',inn:'Rice'},{out:'Pesto',inn:'Basil'},{out:'Ratatouille',inn:'Vegetables'},{out:'Ceviche',inn:'Raw fish'}]},
+    { hub:'Cheese → country', pairs:[{out:'Parmesan',inn:'Italy'},{out:'Brie',inn:'France'},{out:'Cheddar',inn:'England'},{out:'Feta',inn:'Greece'},{out:'Gouda',inn:'Netherlands'},{out:'Manchego',inn:'Spain'}]},
+    { hub:'Cuisine → signature dish', pairs:[{out:'Thai',inn:'Pad Thai'},{out:'Indian',inn:'Curry'},{out:'Japanese',inn:'Sushi'},{out:'Italian',inn:'Pasta'},{out:'Korean',inn:'Kimchi'},{out:'Greek',inn:'Moussaka'}]},
+    { hub:'Spice → region', pairs:[{out:'Saffron',inn:'Iran/Spain'},{out:'Paprika',inn:'Hungary'},{out:'Cardamom',inn:'India'},{out:'Cinnamon',inn:'Sri Lanka'},{out:'Wasabi',inn:'Japan'},{out:'Sumac',inn:'Middle East'}]},
+    { hub:'Dessert → origin', pairs:[{out:'Tiramisu',inn:'Italy'},{out:'Baklava',inn:'Turkey/Greece'},{out:'Macaron',inn:'France'},{out:'Mochi',inn:'Japan'},{out:'Churros',inn:'Spain'},{out:'Pavlova',inn:'Australia/NZ'}]},
+    { hub:'Bread → country', pairs:[{out:'Baguette',inn:'France'},{out:'Naan',inn:'India'},{out:'Ciabatta',inn:'Italy'},{out:'Pretzel',inn:'Germany'},{out:'Pita',inn:'Middle East'},{out:'Tortilla',inn:'Mexico'}]},
+    { hub:'Dance → country', pairs:[{out:'Flamenco',inn:'Spain'},{out:'Tango',inn:'Argentina'},{out:'Samba',inn:'Brazil'},{out:'Salsa',inn:'Cuba'},{out:'Hula',inn:'Hawaii'},{out:'Tap',inn:'USA'}]},
+    { hub:'Festival → country', pairs:[{out:'Holi',inn:'India'},{out:'Oktoberfest',inn:'Germany'},{out:'Carnival',inn:'Brazil'},{out:'Day of the Dead',inn:'Mexico'},{out:'Diwali',inn:'India'},{out:'Songkran',inn:'Thailand'}]},
+    { hub:'Street food → country', pairs:[{out:'Banh Mi',inn:'Vietnam'},{out:'Arepa',inn:'Venezuela'},{out:'Currywurst',inn:'Germany'},{out:'Takoyaki',inn:'Japan'},{out:'Empanada',inn:'Argentina'},{out:'Shawarma',inn:'Levant'}]},
+    { hub:'Soup → origin', pairs:[{out:'Pho',inn:'Vietnam'},{out:'Borscht',inn:'Ukraine'},{out:'Ramen',inn:'Japan'},{out:'Gazpacho',inn:'Spain'},{out:'Minestrone',inn:'Italy'},{out:'Tom Yum',inn:'Thailand'}]},
+    { hub:'Cooking term → meaning', pairs:[{out:'Sauté',inn:'Pan-fry fast'},{out:'Blanch',inn:'Brief boil'},{out:'Braise',inn:'Slow-cook in liquid'},{out:'Julienne',inn:'Thin strips'},{out:'Caramelize',inn:'Brown sugar'},{out:'Marinate',inn:'Soak in sauce'}]},
+    { hub:'Tea/coffee → origin', pairs:[{out:'Matcha',inn:'Japan'},{out:'Masala Chai',inn:'India'},{out:'Turkish Coffee',inn:'Turkey'},{out:'Yerba Mate',inn:'Argentina'},{out:'Earl Grey',inn:'England'},{out:'Cappuccino',inn:'Italy'}]},
+    { hub:'Holiday dish → occasion', pairs:[{out:'Turkey',inn:'Thanksgiving'},{out:'Mooncake',inn:'Mid-Autumn'},{out:'Latkes',inn:'Hanukkah'},{out:'Panettone',inn:'Christmas'},{out:'Hot Cross Buns',inn:'Easter'},{out:'Mochi',inn:'New Year (Japan)'}]},
+    { hub:'Fruit → native region', pairs:[{out:'Mango',inn:'South Asia'},{out:'Durian',inn:'Southeast Asia'},{out:'Kiwi',inn:'China'},{out:'Pineapple',inn:'South America'},{out:'Pomegranate',inn:'Middle East'},{out:'Fig',inn:'Mediterranean'}]},
+    { hub:'Pasta shape → meaning', pairs:[{out:'Spaghetti',inn:'Little strings'},{out:'Farfalle',inn:'Butterflies'},{out:'Penne',inn:'Pens/quills'},{out:'Vermicelli',inn:'Little worms'},{out:'Orecchiette',inn:'Little ears'},{out:'Conchiglie',inn:'Shells'}]},
+    { hub:'Sauce → cuisine', pairs:[{out:'Soy sauce',inn:'East Asian'},{out:'Tzatziki',inn:'Greek'},{out:'Chimichurri',inn:'Argentine'},{out:'Harissa',inn:'North African'},{out:'Béchamel',inn:'French'},{out:'Tahini',inn:'Middle Eastern'}]},
+    { hub:'National dish → country', pairs:[{out:'Sushi',inn:'Japan'},{out:'Bibimbap',inn:'South Korea'},{out:'Goulash',inn:'Hungary'},{out:'Poutine',inn:'Canada'},{out:'Biryani',inn:'India'},{out:'Couscous',inn:'Morocco'}]},
+    { hub:'Wine region → country', pairs:[{out:'Bordeaux',inn:'France'},{out:'Tuscany',inn:'Italy'},{out:'Rioja',inn:'Spain'},{out:'Napa Valley',inn:'USA'},{out:'Douro',inn:'Portugal'},{out:'Mendoza',inn:'Argentina'}]},
+    { hub:'Traditional dress → country', pairs:[{out:'Kimono',inn:'Japan'},{out:'Sari',inn:'India'},{out:'Hanbok',inn:'Korea'},{out:'Kilt',inn:'Scotland'},{out:'Dirndl',inn:'Germany'},{out:'Sombrero',inn:'Mexico'}]},
+    { hub:'Rice dish → country', pairs:[{out:'Risotto',inn:'Italy'},{out:'Paella',inn:'Spain'},{out:'Biryani',inn:'India'},{out:'Jollof',inn:'West Africa'},{out:'Nasi Goreng',inn:'Indonesia'},{out:'Congee',inn:'China'}]},
+    { hub:'Liqueur → origin', pairs:[{out:'Limoncello',inn:'Italy'},{out:'Sake',inn:'Japan'},{out:'Ouzo',inn:'Greece'},{out:'Baijiu',inn:'China'},{out:'Pisco',inn:'Peru'},{out:'Aquavit',inn:'Scandinavia'}]},
+    { hub:'Pepper/chili → origin', pairs:[{out:'Jalapeño',inn:'Mexico'},{out:'Habanero',inn:'Mexico'},{out:'Bird\'s Eye',inn:'Thailand'},{out:'Scotch Bonnet',inn:'Caribbean'},{out:'Gochugaru',inn:'Korea'},{out:'Ghost Pepper',inn:'India'}]},
+    { hub:'Fermented food → origin', pairs:[{out:'Kimchi',inn:'Korea'},{out:'Miso',inn:'Japan'},{out:'Sauerkraut',inn:'Germany'},{out:'Kombucha',inn:'China'},{out:'Tempeh',inn:'Indonesia'},{out:'Kefir',inn:'Caucasus'}]},
+    { hub:'Cheese → milk type', pairs:[{out:'Feta',inn:'Sheep/goat'},{out:'Mozzarella',inn:'Buffalo/cow'},{out:'Roquefort',inn:'Sheep'},{out:'Chèvre',inn:'Goat'},{out:'Cheddar',inn:'Cow'},{out:'Halloumi',inn:'Goat/sheep'}]},
+    { hub:'Cuisine technique → country', pairs:[{out:'Tempura',inn:'Japan'},{out:'Tandoor',inn:'India'},{out:'Wok stir-fry',inn:'China'},{out:'Sous-vide',inn:'France'},{out:'Asado',inn:'Argentina'},{out:'Smörgåsbord',inn:'Sweden'}]},
+    { hub:'Obscure dish → country', pairs:[{out:'Surströmming',inn:'Sweden'},{out:'Haggis',inn:'Scotland'},{out:'Balut',inn:'Philippines'},{out:'Khachapuri',inn:'Georgia'},{out:'Lutefisk',inn:'Norway'},{out:'Hákarl',inn:'Iceland'}]},
+    { hub:'Coffee style → country', pairs:[{out:'Flat White',inn:'Australia/NZ'},{out:'Café au lait',inn:'France'},{out:'Cortado',inn:'Spain'},{out:'Frappé',inn:'Greece'},{out:'Affogato',inn:'Italy'},{out:'Egg Coffee',inn:'Vietnam'}]},
+    { hub:'Ancient food origin → region', pairs:[{out:'Chocolate',inn:'Mesoamerica'},{out:'Tea',inn:'China'},{out:'Coffee',inn:'Ethiopia'},{out:'Potato',inn:'Andes'},{out:'Wheat',inn:'Fertile Crescent'},{out:'Maize',inn:'Mexico'}]},
+  ],
+};
+
+/* ═══════════════════════════════════════════════════
+   MIX_LEVELS — 100 levels (topics outside the 8 categories)
+═══════════════════════════════════════════════════ */
+const MIX_LEVELS = [
+  /* ── 1-30 : medium ── */
+  { hub:'Band → lead singer', pairs:[{out:'Queen',inn:'Freddie Mercury'},{out:'U2',inn:'Bono'},{out:'Coldplay',inn:'Chris Martin'},{out:'Nirvana',inn:'Kurt Cobain'},{out:'The Beatles',inn:'(no single lead)'},{out:'Maroon 5',inn:'Adam Levine'}]},
+  { hub:'Author → famous book', pairs:[{out:'Shakespeare',inn:'Hamlet'},{out:'Tolkien',inn:'The Hobbit'},{out:'Rowling',inn:'Harry Potter'},{out:'Orwell',inn:'1984'},{out:'Austen',inn:'Pride and Prejudice'},{out:'Hemingway',inn:'The Old Man and the Sea'}]},
+  { hub:'Greek god → domain', pairs:[{out:'Zeus',inn:'Sky/Thunder'},{out:'Poseidon',inn:'Sea'},{out:'Hades',inn:'Underworld'},{out:'Ares',inn:'War'},{out:'Aphrodite',inn:'Love'},{out:'Athena',inn:'Wisdom'}]},
+  { hub:'Country → continent', pairs:[{out:'Japan',inn:'Asia'},{out:'Egypt',inn:'Africa'},{out:'Brazil',inn:'South America'},{out:'France',inn:'Europe'},{out:'Australia',inn:'Oceania'},{out:'Mexico',inn:'North America'}]},
+  { hub:'Car brand → country', pairs:[{out:'Ferrari',inn:'Italy'},{out:'Toyota',inn:'Japan'},{out:'BMW',inn:'Germany'},{out:'Ford',inn:'USA'},{out:'Hyundai',inn:'South Korea'},{out:'Volvo',inn:'Sweden'}]},
+  { hub:'Painting → artist', pairs:[{out:'Mona Lisa',inn:'Da Vinci'},{out:'Starry Night',inn:'Van Gogh'},{out:'The Scream',inn:'Munch'},{out:'Guernica',inn:'Picasso'},{out:'The Persistence of Memory',inn:'Dalí'},{out:'Girl with a Pearl Earring',inn:'Vermeer'}]},
+  { hub:'Planet → order from Sun', pairs:[{out:'Mercury',inn:'1st'},{out:'Venus',inn:'2nd'},{out:'Earth',inn:'3rd'},{out:'Mars',inn:'4th'},{out:'Jupiter',inn:'5th'},{out:'Saturn',inn:'6th'}]},
+  { hub:'Animal → baby name', pairs:[{out:'Cow',inn:'Calf'},{out:'Dog',inn:'Puppy'},{out:'Cat',inn:'Kitten'},{out:'Horse',inn:'Foal'},{out:'Sheep',inn:'Lamb'},{out:'Kangaroo',inn:'Joey'}]},
+  { hub:'Word → language origin', pairs:[{out:'Tsunami',inn:'Japanese'},{out:'Safari',inn:'Swahili'},{out:'Karaoke',inn:'Japanese'},{out:'Fiesta',inn:'Spanish'},{out:'Kindergarten',inn:'German'},{out:'Ballet',inn:'French'}]},
+  { hub:'Instrument → family', pairs:[{out:'Violin',inn:'String'},{out:'Trumpet',inn:'Brass'},{out:'Flute',inn:'Woodwind'},{out:'Drums',inn:'Percussion'},{out:'Piano',inn:'Keyboard'},{out:'Saxophone',inn:'Woodwind'}]},
+  { hub:'Currency → country', pairs:[{out:'Yen',inn:'Japan'},{out:'Euro',inn:'Germany'},{out:'Pound',inn:'UK'},{out:'Dollar',inn:'USA'},{out:'Rupee',inn:'India'},{out:'Won',inn:'South Korea'}]},
+  { hub:'Zodiac sign → symbol', pairs:[{out:'Leo',inn:'Lion'},{out:'Scorpio',inn:'Scorpion'},{out:'Taurus',inn:'Bull'},{out:'Pisces',inn:'Fish'},{out:'Aries',inn:'Ram'},{out:'Cancer',inn:'Crab'}]},
+  { hub:'Color mix → result', pairs:[{out:'Red + Blue',inn:'Purple'},{out:'Blue + Yellow',inn:'Green'},{out:'Red + Yellow',inn:'Orange'},{out:'Black + White',inn:'Gray'},{out:'Red + White',inn:'Pink'},{out:'Blue + Red + Yellow',inn:'Brown'}]},
+  { hub:'Famous landmark → city', pairs:[{out:'Eiffel Tower',inn:'Paris'},{out:'Big Ben',inn:'London'},{out:'Colosseum',inn:'Rome'},{out:'Statue of Liberty',inn:'New York'},{out:'Burj Khalifa',inn:'Dubai'},{out:'Opera House',inn:'Sydney'}]},
+  { hub:'Singer → hit song', pairs:[{out:'Adele',inn:'Hello'},{out:'Ed Sheeran',inn:'Shape of You'},{out:'The Weeknd',inn:'Blinding Lights'},{out:'Billie Eilish',inn:'Bad Guy'},{out:'Dua Lipa',inn:'Levitating'},{out:'Bruno Mars',inn:'Uptown Funk'}]},
+  { hub:'Sea creature → group', pairs:[{out:'Octopus',inn:'Cephalopod'},{out:'Shark',inn:'Fish'},{out:'Dolphin',inn:'Mammal'},{out:'Jellyfish',inn:'Cnidarian'},{out:'Crab',inn:'Crustacean'},{out:'Starfish',inn:'Echinoderm'}]},
+  { hub:'Mythical creature → origin', pairs:[{out:'Dragon',inn:'China/Europe'},{out:'Phoenix',inn:'Greece/Egypt'},{out:'Kraken',inn:'Norse'},{out:'Minotaur',inn:'Greek'},{out:'Yeti',inn:'Himalayas'},{out:'Kappa',inn:'Japan'}]},
+  { hub:'Sport → Olympic debut era', pairs:[{out:'Marathon',inn:'1896'},{out:'Basketball',inn:'1936'},{out:'Skateboarding',inn:'2021'},{out:'Surfing',inn:'2021'},{out:'Football',inn:'1900'},{out:'Tennis',inn:'1896'}]},
+  { hub:'Author → nationality', pairs:[{out:'Tolstoy',inn:'Russian'},{out:'Kafka',inn:'Czech/German'},{out:'García Márquez',inn:'Colombian'},{out:'Murakami',inn:'Japanese'},{out:'Hugo',inn:'French'},{out:'Dostoevsky',inn:'Russian'}]},
+  { hub:'Tech company → founder', pairs:[{out:'Apple',inn:'Steve Jobs'},{out:'Microsoft',inn:'Bill Gates'},{out:'Tesla',inn:'Elon Musk'},{out:'Amazon',inn:'Jeff Bezos'},{out:'Facebook',inn:'Zuckerberg'},{out:'Google',inn:'Page & Brin'}]},
+  { hub:'Constellation → meaning', pairs:[{out:'Orion',inn:'The Hunter'},{out:'Ursa Major',inn:'Great Bear'},{out:'Leo',inn:'The Lion'},{out:'Cygnus',inn:'The Swan'},{out:'Scorpius',inn:'The Scorpion'},{out:'Draco',inn:'The Dragon'}]},
+  { hub:'Famous ship → claim to fame', pairs:[{out:'Titanic',inn:'Sank 1912'},{out:'Mayflower',inn:'Pilgrims'},{out:'Santa María',inn:'Columbus'},{out:'HMS Beagle',inn:'Darwin'},{out:'Bismarck',inn:'WWII battleship'},{out:'Endeavour',inn:'Captain Cook'}]},
+  { hub:'Language → most speakers region', pairs:[{out:'Mandarin',inn:'China'},{out:'Spanish',inn:'Latin America'},{out:'Hindi',inn:'India'},{out:'Arabic',inn:'Middle East'},{out:'Portuguese',inn:'Brazil'},{out:'Swahili',inn:'East Africa'}]},
+  { hub:'Brand → logo symbol', pairs:[{out:'Apple',inn:'Bitten apple'},{out:'Nike',inn:'Swoosh'},{out:'McDonald\'s',inn:'Golden arches'},{out:'Twitter',inn:'Bird'},{out:'Mercedes',inn:'Three-point star'},{out:'Audi',inn:'Four rings'}]},
+  { hub:'Famous scientist → nationality', pairs:[{out:'Einstein',inn:'German'},{out:'Newton',inn:'English'},{out:'Curie',inn:'Polish'},{out:'Tesla',inn:'Serbian'},{out:'Galileo',inn:'Italian'},{out:'Darwin',inn:'English'}]},
+  { hub:'Continent → largest country', pairs:[{out:'Asia',inn:'Russia'},{out:'Africa',inn:'Algeria'},{out:'South America',inn:'Brazil'},{out:'North America',inn:'Canada'},{out:'Europe',inn:'Russia'},{out:'Oceania',inn:'Australia'}]},
+  { hub:'Famous painting → museum', pairs:[{out:'Mona Lisa',inn:'Louvre'},{out:'Starry Night',inn:'MoMA'},{out:'The Night Watch',inn:'Rijksmuseum'},{out:'Guernica',inn:'Reina Sofía'},{out:'The Birth of Venus',inn:'Uffizi'},{out:'American Gothic',inn:'Art Institute Chicago'}]},
+  { hub:'Dog breed → origin', pairs:[{out:'Husky',inn:'Siberia'},{out:'Chihuahua',inn:'Mexico'},{out:'Akita',inn:'Japan'},{out:'Corgi',inn:'Wales'},{out:'Dalmatian',inn:'Croatia'},{out:'Poodle',inn:'Germany'}]},
+  { hub:'Element → everyday use', pairs:[{out:'Helium',inn:'Balloons'},{out:'Chlorine',inn:'Pool cleaning'},{out:'Aluminum',inn:'Cans'},{out:'Carbon',inn:'Pencils'},{out:'Neon',inn:'Signs'},{out:'Tungsten',inn:'Bulb filament'}]},
+  { hub:'Country → famous export', pairs:[{out:'Switzerland',inn:'Watches'},{out:'Colombia',inn:'Coffee'},{out:'Saudi Arabia',inn:'Oil'},{out:'Belgium',inn:'Chocolate'},{out:'India',inn:'Tea'},{out:'New Zealand',inn:'Wool'}]},
+  /* ── 31-70 : hard ── */
+  { hub:'Composer → era', pairs:[{out:'Mozart',inn:'Classical'},{out:'Bach',inn:'Baroque'},{out:'Beethoven',inn:'Classical/Romantic'},{out:'Debussy',inn:'Impressionist'},{out:'Stravinsky',inn:'Modern'},{out:'Vivaldi',inn:'Baroque'}]},
+  { hub:'Novel → opening setting', pairs:[{out:'1984',inn:'Airstrip One'},{out:'Moby Dick',inn:'Nantucket'},{out:'Great Gatsby',inn:'Long Island'},{out:'Crime and Punishment',inn:'St. Petersburg'},{out:'Dracula',inn:'Transylvania'},{out:'Don Quixote',inn:'La Mancha'}]},
+  { hub:'Norse mythology → role', pairs:[{out:'Odin',inn:'Allfather'},{out:'Thor',inn:'Thunder'},{out:'Loki',inn:'Trickster'},{out:'Freya',inn:'Love/War'},{out:'Heimdall',inn:'Guardian'},{out:'Tyr',inn:'War/Justice'}]},
+  { hub:'Capital → country (tricky)', pairs:[{out:'Canberra',inn:'Australia'},{out:'Ottawa',inn:'Canada'},{out:'Brasília',inn:'Brazil'},{out:'Astana',inn:'Kazakhstan'},{out:'Abuja',inn:'Nigeria'},{out:'Wellington',inn:'New Zealand'}]},
+  { hub:'Supercar → maker country', pairs:[{out:'Bugatti',inn:'France'},{out:'Koenigsegg',inn:'Sweden'},{out:'Pagani',inn:'Italy'},{out:'McLaren',inn:'UK'},{out:'Rimac',inn:'Croatia'},{out:'Lamborghini',inn:'Italy'}]},
+  { hub:'Art movement → key figure', pairs:[{out:'Cubism',inn:'Picasso'},{out:'Surrealism',inn:'Dalí'},{out:'Impressionism',inn:'Monet'},{out:'Pop Art',inn:'Warhol'},{out:'Expressionism',inn:'Munch'},{out:'Abstract',inn:'Kandinsky'}]},
+  { hub:'Moon/feature → planet', pairs:[{out:'Great Red Spot',inn:'Jupiter'},{out:'Olympus Mons',inn:'Mars'},{out:'Titan',inn:'Saturn'},{out:'Great Dark Spot',inn:'Neptune'},{out:'Valles Marineris',inn:'Mars'},{out:'Europa',inn:'Jupiter'}]},
+  { hub:'Animal → lifespan range', pairs:[{out:'Mayfly',inn:'1 day'},{out:'Dog',inn:'~13 years'},{out:'Elephant',inn:'~65 years'},{out:'Tortoise',inn:'100+ years'},{out:'Mouse',inn:'~2 years'},{out:'Parrot',inn:'~50 years'}]},
+  { hub:'Phrase → language', pairs:[{out:'Carpe diem',inn:'Latin'},{out:'Déjà vu',inn:'French'},{out:'Schadenfreude',inn:'German'},{out:'Hygge',inn:'Danish'},{out:'Wabi-sabi',inn:'Japanese'},{out:'Hakuna matata',inn:'Swahili'}]},
+  { hub:'Opera → composer', pairs:[{out:'The Magic Flute',inn:'Mozart'},{out:'La Traviata',inn:'Verdi'},{out:'Carmen',inn:'Bizet'},{out:'The Ring',inn:'Wagner'},{out:'Tosca',inn:'Puccini'},{out:'The Barber of Seville',inn:'Rossini'}]},
+  { hub:'Stock exchange → city', pairs:[{out:'NYSE',inn:'New York'},{out:'LSE',inn:'London'},{out:'Nikkei',inn:'Tokyo'},{out:'Hang Seng',inn:'Hong Kong'},{out:'DAX',inn:'Frankfurt'},{out:'BSE',inn:'Mumbai'}]},
+  { hub:'Greek hero → famous deed', pairs:[{out:'Hercules',inn:'12 Labors'},{out:'Achilles',inn:'Trojan War'},{out:'Odysseus',inn:'The Odyssey'},{out:'Perseus',inn:'Slew Medusa'},{out:'Theseus',inn:'Killed Minotaur'},{out:'Jason',inn:'Golden Fleece'}]},
+  { hub:'Author → literary award', pairs:[{out:'Hemingway',inn:'Nobel 1954'},{out:'Toni Morrison',inn:'Nobel 1993'},{out:'Kazuo Ishiguro',inn:'Nobel 2017'},{out:'Bob Dylan',inn:'Nobel 2016'},{out:'Steinbeck',inn:'Nobel 1962'},{out:'Saramago',inn:'Nobel 1998'}]},
+  { hub:'River → continent', pairs:[{out:'Amazon',inn:'South America'},{out:'Nile',inn:'Africa'},{out:'Danube',inn:'Europe'},{out:'Mekong',inn:'Asia'},{out:'Mississippi',inn:'North America'},{out:'Murray',inn:'Oceania'}]},
+  { hub:'Architecture style → feature', pairs:[{out:'Gothic',inn:'Pointed arches'},{out:'Baroque',inn:'Ornate drama'},{out:'Brutalist',inn:'Raw concrete'},{out:'Art Deco',inn:'Geometric'},{out:'Romanesque',inn:'Round arches'},{out:'Bauhaus',inn:'Functional'}]},
+  { hub:'Famous architect → building', pairs:[{out:'Gaudí',inn:'Sagrada Família'},{out:'Frank Lloyd Wright',inn:'Fallingwater'},{out:'Zaha Hadid',inn:'Heydar Aliyev Center'},{out:'Le Corbusier',inn:'Villa Savoye'},{out:'I.M. Pei',inn:'Louvre Pyramid'},{out:'Foster',inn:'The Gherkin'}]},
+  { hub:'Currency → country (rare)', pairs:[{out:'Baht',inn:'Thailand'},{out:'Dong',inn:'Vietnam'},{out:'Ringgit',inn:'Malaysia'},{out:'Forint',inn:'Hungary'},{out:'Shekel',inn:'Israel'},{out:'Kwacha',inn:'Zambia'}]},
+  { hub:'Chemical → industrial use', pairs:[{out:'Ammonia',inn:'Fertilizer'},{out:'Sulfuric acid',inn:'Batteries'},{out:'Sodium hydroxide',inn:'Soap'},{out:'Ethylene',inn:'Plastics'},{out:'Chlorine',inn:'Disinfectant'},{out:'Nitric acid',inn:'Explosives'}]},
+  { hub:'Egyptian god → domain', pairs:[{out:'Ra',inn:'Sun'},{out:'Anubis',inn:'Death'},{out:'Osiris',inn:'Afterlife'},{out:'Isis',inn:'Magic'},{out:'Horus',inn:'Sky'},{out:'Thoth',inn:'Wisdom'}]},
+  { hub:'Economic term → meaning', pairs:[{out:'Inflation',inn:'Rising prices'},{out:'Recession',inn:'Economic decline'},{out:'GDP',inn:'Total output'},{out:'Deflation',inn:'Falling prices'},{out:'Monopoly',inn:'Single seller'},{out:'Tariff',inn:'Import tax'}]},
+  { hub:'Poet → famous work', pairs:[{out:'Homer',inn:'The Iliad'},{out:'Dante',inn:'Divine Comedy'},{out:'Whitman',inn:'Leaves of Grass'},{out:'T.S. Eliot',inn:'The Waste Land'},{out:'Wordsworth',inn:'The Prelude'},{out:'Rumi',inn:'Masnavi'}]},
+  { hub:'Star → constellation', pairs:[{out:'Sirius',inn:'Canis Major'},{out:'Betelgeuse',inn:'Orion'},{out:'Polaris',inn:'Ursa Minor'},{out:'Vega',inn:'Lyra'},{out:'Rigel',inn:'Orion'},{out:'Antares',inn:'Scorpius'}]},
+  { hub:'Capital city → river', pairs:[{out:'London',inn:'Thames'},{out:'Paris',inn:'Seine'},{out:'Cairo',inn:'Nile'},{out:'Vienna',inn:'Danube'},{out:'Rome',inn:'Tiber'},{out:'Budapest',inn:'Danube'}]},
+  { hub:'Classic novel → author', pairs:[{out:'War and Peace',inn:'Tolstoy'},{out:'Ulysses',inn:'Joyce'},{out:'The Trial',inn:'Kafka'},{out:'Madame Bovary',inn:'Flaubert'},{out:'The Stranger',inn:'Camus'},{out:'Brave New World',inn:'Huxley'}]},
+  { hub:'Famous battle → century', pairs:[{out:'Waterloo',inn:'19th c.'},{out:'Hastings',inn:'11th c.'},{out:'Gettysburg',inn:'19th c.'},{out:'Stalingrad',inn:'20th c.'},{out:'Agincourt',inn:'15th c.'},{out:'Cannae',inn:'3rd c. BC'}]},
+  { hub:'Brand → parent company', pairs:[{out:'Instagram',inn:'Meta'},{out:'YouTube',inn:'Google'},{out:'Lamborghini',inn:'Volkswagen'},{out:'Pixar',inn:'Disney'},{out:'LinkedIn',inn:'Microsoft'},{out:'Gucci',inn:'Kering'}]},
+  { hub:'Famous bridge → city', pairs:[{out:'Golden Gate',inn:'San Francisco'},{out:'Tower Bridge',inn:'London'},{out:'Brooklyn Bridge',inn:'New York'},{out:'Rialto',inn:'Venice'},{out:'Charles Bridge',inn:'Prague'},{out:'Sydney Harbour',inn:'Sydney'}]},
+  { hub:'Hindu deity → role', pairs:[{out:'Brahma',inn:'Creator'},{out:'Vishnu',inn:'Preserver'},{out:'Shiva',inn:'Destroyer'},{out:'Ganesha',inn:'Remover of obstacles'},{out:'Lakshmi',inn:'Wealth'},{out:'Saraswati',inn:'Knowledge'}]},
+  { hub:'Element → discoverer', pairs:[{out:'Radium',inn:'Curie'},{out:'Oxygen',inn:'Priestley'},{out:'Hydrogen',inn:'Cavendish'},{out:'Helium',inn:'Janssen'},{out:'Uranium',inn:'Klaproth'},{out:'Phosphorus',inn:'Brand'}]},
+  { hub:'Philosophy → thinker', pairs:[{out:'Existentialism',inn:'Sartre'},{out:'Stoicism',inn:'Zeno'},{out:'Utilitarianism',inn:'Bentham'},{out:'Idealism',inn:'Hegel'},{out:'Empiricism',inn:'Locke'},{out:'Pragmatism',inn:'Dewey'}]},
+  { hub:'Famous diamond/gem → fact', pairs:[{out:'Ruby',inn:'Red corundum'},{out:'Sapphire',inn:'Blue corundum'},{out:'Emerald',inn:'Green beryl'},{out:'Diamond',inn:'Pure carbon'},{out:'Amethyst',inn:'Purple quartz'},{out:'Topaz',inn:'Silicate'}]},
+  { hub:'Capital → currency', pairs:[{out:'Tokyo',inn:'Yen'},{out:'Moscow',inn:'Ruble'},{out:'Cairo',inn:'Egyptian Pound'},{out:'Ankara',inn:'Lira'},{out:'Seoul',inn:'Won'},{out:'Bangkok',inn:'Baht'}]},
+  { hub:'Symphony → composer', pairs:[{out:'9th "Choral"',inn:'Beethoven'},{out:'"New World"',inn:'Dvořák'},{out:'"Eroica"',inn:'Beethoven'},{out:'"Jupiter"',inn:'Mozart'},{out:'"Pathétique"',inn:'Tchaikovsky'},{out:'"Unfinished"',inn:'Schubert'}]},
+  { hub:'Body of water → location', pairs:[{out:'Dead Sea',inn:'Jordan/Israel'},{out:'Caspian Sea',inn:'Central Asia'},{out:'Lake Baikal',inn:'Russia'},{out:'Great Barrier Reef',inn:'Australia'},{out:'Lake Victoria',inn:'East Africa'},{out:'Caribbean Sea',inn:'Central America'}]},
+  { hub:'Famous code/cipher → era', pairs:[{out:'Enigma',inn:'WWII'},{out:'Morse',inn:'19th c.'},{out:'Caesar cipher',inn:'Ancient Rome'},{out:'RSA',inn:'1977'},{out:'Rosetta Stone',inn:'Ancient Egypt'},{out:'Navajo Code',inn:'WWII'}]},
+  { hub:'Bird → notable trait', pairs:[{out:'Peregrine Falcon',inn:'Fastest'},{out:'Ostrich',inn:'Largest'},{out:'Hummingbird',inn:'Smallest'},{out:'Albatross',inn:'Widest wings'},{out:'Penguin',inn:'Flightless swimmer'},{out:'Owl',inn:'Night hunter'}]},
+  { hub:'Famous speech → speaker', pairs:[{out:'"I Have a Dream"',inn:'MLK'},{out:'"We shall fight…"',inn:'Churchill'},{out:'Gettysburg Address',inn:'Lincoln'},{out:'"Ich bin ein Berliner"',inn:'JFK'},{out:'"Tear down this wall"',inn:'Reagan'},{out:'"Blood, sweat and tears"',inn:'Churchill'}]},
+  { hub:'Art → primary material', pairs:[{out:'Fresco',inn:'Wet plaster'},{out:'Sculpture (David)',inn:'Marble'},{out:'Stained glass',inn:'Colored glass'},{out:'Mosaic',inn:'Tiles'},{out:'Etching',inn:'Metal plate'},{out:'Watercolor',inn:'Pigment & water'}]},
+  { hub:'Programming language → creator', pairs:[{out:'Python',inn:'Guido van Rossum'},{out:'C++',inn:'Bjarne Stroustrup'},{out:'Java',inn:'James Gosling'},{out:'JavaScript',inn:'Brendan Eich'},{out:'Linux',inn:'Linus Torvalds'},{out:'C',inn:'Dennis Ritchie'}]},
+  { hub:'Mountain range → continent', pairs:[{out:'Himalayas',inn:'Asia'},{out:'Andes',inn:'South America'},{out:'Alps',inn:'Europe'},{out:'Rockies',inn:'North America'},{out:'Atlas',inn:'Africa'},{out:'Urals',inn:'Europe/Asia'}]},
+  /* ── 71-100 : very hard ── */
+  { hub:'Obscure capital → country', pairs:[{out:'Naypyidaw',inn:'Myanmar'},{out:'Ouagadougou',inn:'Burkina Faso'},{out:'Vaduz',inn:'Liechtenstein'},{out:'Thimphu',inn:'Bhutan'},{out:'Yamoussoukro',inn:'Ivory Coast'},{out:'Sucre',inn:'Bolivia'}]},
+  { hub:'Lesser-known element → symbol', pairs:[{out:'Rubidium',inn:'Rb'},{out:'Yttrium',inn:'Y'},{out:'Molybdenum',inn:'Mo'},{out:'Praseodymium',inn:'Pr'},{out:'Bismuth',inn:'Bi'},{out:'Niobium',inn:'Nb'}]},
+  { hub:'Philosopher → key concept', pairs:[{out:'Kant',inn:'Categorical imperative'},{out:'Nietzsche',inn:'Übermensch'},{out:'Descartes',inn:'Cogito ergo sum'},{out:'Hume',inn:'Problem of induction'},{out:'Wittgenstein',inn:'Language games'},{out:'Spinoza',inn:'Pantheism'}]},
+  { hub:'Ancient language → script', pairs:[{out:'Egyptian',inn:'Hieroglyphs'},{out:'Sumerian',inn:'Cuneiform'},{out:'Latin',inn:'Roman alphabet'},{out:'Sanskrit',inn:'Devanagari'},{out:'Mayan',inn:'Glyphs'},{out:'Old Norse',inn:'Runes'}]},
+  { hub:'Classical composer → country', pairs:[{out:'Sibelius',inn:'Finland'},{out:'Grieg',inn:'Norway'},{out:'Smetana',inn:'Czechia'},{out:'Elgar',inn:'England'},{out:'Falla',inn:'Spain'},{out:'Bartók',inn:'Hungary'}]},
+  { hub:'Rare currency → country', pairs:[{out:'Lempira',inn:'Honduras'},{out:'Quetzal',inn:'Guatemala'},{out:'Ngultrum',inn:'Bhutan'},{out:'Kip',inn:'Laos'},{out:'Tugrik',inn:'Mongolia'},{out:'Vatu',inn:'Vanuatu'}]},
+  { hub:'Scientific law → field', pairs:[{out:'Ohm\'s Law',inn:'Electricity'},{out:'Boyle\'s Law',inn:'Gases'},{out:'Hooke\'s Law',inn:'Elasticity'},{out:'Kepler\'s Laws',inn:'Orbits'},{out:'Faraday\'s Law',inn:'Induction'},{out:'Hubble\'s Law',inn:'Cosmology'}]},
+  { hub:'Distant moon → planet', pairs:[{out:'Charon',inn:'Pluto'},{out:'Miranda',inn:'Uranus'},{out:'Enceladus',inn:'Saturn'},{out:'Callisto',inn:'Jupiter'},{out:'Nereid',inn:'Neptune'},{out:'Deimos',inn:'Mars'}]},
+  { hub:'Obscure author → masterpiece', pairs:[{out:'Proust',inn:'In Search of Lost Time'},{out:'Borges',inn:'Ficciones'},{out:'Calvino',inn:'Invisible Cities'},{out:'Pynchon',inn:'Gravity\'s Rainbow'},{out:'Bulgakov',inn:'The Master and Margarita'},{out:'Lampedusa',inn:'The Leopard'}]},
+  { hub:'Mythology → trickster figure', pairs:[{out:'Norse',inn:'Loki'},{out:'Greek',inn:'Hermes'},{out:'West African',inn:'Anansi'},{out:'Native American',inn:'Coyote'},{out:'Polynesian',inn:'Maui'},{out:'Egyptian',inn:'Set'}]},
+  { hub:'Architectural wonder → architect era', pairs:[{out:'Hagia Sophia',inn:'Byzantine'},{out:'Taj Mahal',inn:'Mughal'},{out:'Notre-Dame',inn:'Gothic'},{out:'Pantheon',inn:'Roman'},{out:'Alhambra',inn:'Moorish'},{out:'Forbidden City',inn:'Ming'}]},
+  { hub:'Quantum concept → meaning', pairs:[{out:'Superposition',inn:'Multiple states'},{out:'Entanglement',inn:'Linked particles'},{out:'Uncertainty',inn:'Heisenberg'},{out:'Tunneling',inn:'Barrier crossing'},{out:'Wave function',inn:'State description'},{out:'Spin',inn:'Intrinsic momentum'}]},
+  { hub:'Economist → famous theory', pairs:[{out:'Adam Smith',inn:'Invisible hand'},{out:'Keynes',inn:'Demand-side'},{out:'Marx',inn:'Class struggle'},{out:'Friedman',inn:'Monetarism'},{out:'Ricardo',inn:'Comparative advantage'},{out:'Hayek',inn:'Free markets'}]},
+  { hub:'Deep-sea creature → trait', pairs:[{out:'Anglerfish',inn:'Bioluminescent lure'},{out:'Giant Squid',inn:'Largest eye'},{out:'Vampire Squid',inn:'Inverts cloak'},{out:'Dumbo Octopus',inn:'Deepest octopus'},{out:'Viperfish',inn:'Huge fangs'},{out:'Gulper Eel',inn:'Massive mouth'}]},
+  { hub:'Lesser-known battle → war', pairs:[{out:'Isandlwana',inn:'Anglo-Zulu War'},{out:'Verdun',inn:'WWI'},{out:'Midway',inn:'WWII Pacific'},{out:'Marathon',inn:'Greco-Persian'},{out:'Adwa',inn:'Italo-Ethiopian'},{out:'Tsushima',inn:'Russo-Japanese'}]},
+  { hub:'Programming term → meaning', pairs:[{out:'Recursion',inn:'Self-call'},{out:'Polymorphism',inn:'Many forms'},{out:'Big O',inn:'Complexity'},{out:'Closure',inn:'Captured scope'},{out:'Mutex',inn:'Lock'},{out:'Heap',inn:'Memory region'}]},
+  { hub:'Rare language → country', pairs:[{out:'Basque',inn:'Spain/France'},{out:'Welsh',inn:'Wales'},{out:'Maori',inn:'New Zealand'},{out:'Quechua',inn:'Peru'},{out:'Inuktitut',inn:'Canada'},{out:'Tagalog',inn:'Philippines'}]},
+  { hub:'Famous equation → field', pairs:[{out:'E=mc²',inn:'Relativity'},{out:'F=ma',inn:'Mechanics'},{out:'PV=nRT',inn:'Gas law'},{out:'a²+b²=c²',inn:'Geometry'},{out:'Schrödinger eq.',inn:'Quantum'},{out:'Maxwell\'s eqs.',inn:'Electromagnetism'}]},
+  { hub:'Renaissance figure → field', pairs:[{out:'Da Vinci',inn:'Polymath'},{out:'Michelangelo',inn:'Sculpture'},{out:'Raphael',inn:'Painting'},{out:'Brunelleschi',inn:'Architecture'},{out:'Machiavelli',inn:'Political theory'},{out:'Galileo',inn:'Astronomy'}]},
+  { hub:'Tectonic/geology term → meaning', pairs:[{out:'Subduction',inn:'Plate sinks'},{out:'Pangaea',inn:'Ancient supercontinent'},{out:'Caldera',inn:'Collapsed volcano'},{out:'Moraine',inn:'Glacial debris'},{out:'Fault',inn:'Crack in crust'},{out:'Magma',inn:'Molten rock'}]},
+  { hub:'Jazz legend → instrument', pairs:[{out:'Miles Davis',inn:'Trumpet'},{out:'John Coltrane',inn:'Saxophone'},{out:'Louis Armstrong',inn:'Trumpet'},{out:'Thelonious Monk',inn:'Piano'},{out:'Charlie Parker',inn:'Saxophone'},{out:'Charles Mingus',inn:'Bass'}]},
+  { hub:'Obscure mythology → culture', pairs:[{out:'Quetzalcoatl',inn:'Aztec'},{out:'Amaterasu',inn:'Japanese'},{out:'Cú Chulainn',inn:'Irish'},{out:'Baba Yaga',inn:'Slavic'},{out:'Tiamat',inn:'Babylonian'},{out:'Inti',inn:'Inca'}]},
+  { hub:'Nobel Prize → category founder', pairs:[{out:'Dynamite',inn:'Alfred Nobel'},{out:'Peace Prize',inn:'Oslo'},{out:'Literature',inn:'Stockholm'},{out:'Economics',inn:'Added 1969'},{out:'Physics',inn:'Stockholm'},{out:'First awarded',inn:'1901'}]},
+  { hub:'Microbiology term → meaning', pairs:[{out:'Bacteriophage',inn:'Virus of bacteria'},{out:'Plasmid',inn:'DNA ring'},{out:'Antibody',inn:'Immune protein'},{out:'Mitosis',inn:'Cell division'},{out:'Pathogen',inn:'Disease agent'},{out:'Antigen',inn:'Immune trigger'}]},
+  { hub:'Distant landmark → country', pairs:[{out:'Uluru',inn:'Australia'},{out:'Moai',inn:'Easter Island'},{out:'Borobudur',inn:'Indonesia'},{out:'Timbuktu',inn:'Mali'},{out:'Göbekli Tepe',inn:'Turkey'},{out:'Chichén Itzá',inn:'Mexico'}]},
+  { hub:'Math constant/term → value', pairs:[{out:'Pi (π)',inn:'~3.14159'},{out:'Euler (e)',inn:'~2.71828'},{out:'Golden ratio',inn:'~1.618'},{out:'Square root 2',inn:'~1.414'},{out:'Speed of light',inn:'299,792 km/s'},{out:'Avogadro',inn:'6.022×10²³'}]},
+  { hub:'Wine grape → region', pairs:[{out:'Nebbiolo',inn:'Piedmont'},{out:'Tempranillo',inn:'Rioja'},{out:'Sangiovese',inn:'Tuscany'},{out:'Riesling',inn:'Germany'},{out:'Malbec',inn:'Argentina'},{out:'Pinot Noir',inn:'Burgundy'}]},
+  { hub:'Ancient philosopher → school', pairs:[{out:'Plato',inn:'Academy'},{out:'Aristotle',inn:'Lyceum'},{out:'Epicurus',inn:'Epicureanism'},{out:'Diogenes',inn:'Cynicism'},{out:'Pythagoras',inn:'Pythagoreanism'},{out:'Zeno',inn:'Stoicism'}]},
+  { hub:'Rare astronomical object → type', pairs:[{out:'Pulsar',inn:'Spinning neutron star'},{out:'Quasar',inn:'Active galaxy core'},{out:'Nebula',inn:'Gas cloud'},{out:'White Dwarf',inn:'Dead star core'},{out:'Magnetar',inn:'Strong magnetic field'},{out:'Black Hole',inn:'Collapsed mass'}]},
+  { hub:'Obscure invention → inventor', pairs:[{out:'Telephone',inn:'Bell'},{out:'Dynamite',inn:'Nobel'},{out:'Vaccine (smallpox)',inn:'Jenner'},{out:'World Wide Web',inn:'Berners-Lee'},{out:'Periodic table',inn:'Mendeleev'},{out:'Steam engine',inn:'Watt'}]},
+];
+
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+let currentCatId   = 'football';
+let currentLevelIdx = 0;
+let isMixMode      = false;
+
+// ── localStorage helpers ──
+const SAVE_KEY = 'erudite_save_v1';
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+
+function writeSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ progress, totalXP }));
+  } catch(e) {}
+}
+
+function resetSave() {
+  localStorage.removeItem(SAVE_KEY);
+  location.reload();
+}
+
+// progress[catId][levelIdx] = { stars:0-3 }
+const progress = {};
+CATS_DEF.forEach(c => {
+  progress[c.id] = (LEVELS_DATA[c.id] || []).map(() => ({ stars: 0 }));
+});
+
+// total XP
+let totalXP = 0;
+const XP_NEEDED = 500;
+
+// ── Load saved data ──
+const saved = loadSave();
+if (saved) {
+  if (saved.totalXP) totalXP = saved.totalXP;
+  if (saved.progress) {
+    CATS_DEF.forEach(c => {
+      if (saved.progress[c.id]) {
+        saved.progress[c.id].forEach((lv, i) => {
+          if (progress[c.id][i]) progress[c.id][i].stars = lv.stars || 0;
+        });
+      }
+    });
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════ */
+let currentScreen = 'sHome';
+
+function goTo(id) {
+  const old = document.getElementById(currentScreen);
+  const nw  = document.getElementById(id);
+  old.classList.add('exit-left');
+  old.classList.remove('active');
+  setTimeout(() => { old.classList.remove('exit-left'); old.style.transform = ''; }, 250);
+  nw.classList.add('active');
+  currentScreen = id;
+}
+
+function goBack(id) {
+  const old = document.getElementById(currentScreen);
+  const nw  = document.getElementById(id);
+  old.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+  old.style.opacity    = '0';
+  old.style.transform  = 'translateX(30px)';
+  old.classList.remove('active');
+  setTimeout(() => { old.style.transition=''; old.style.opacity=''; old.style.transform=''; }, 220);
+  nw.style.transition  = 'none';
+  nw.style.transform   = 'translateX(-20px)';
+  nw.style.opacity     = '0';
+  nw.classList.add('active');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      nw.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+      nw.style.opacity    = '1';
+      nw.style.transform  = 'translateX(0)';
+      setTimeout(() => { nw.style.transition=''; nw.style.opacity=''; nw.style.transform=''; }, 220);
+    });
+  });
+  currentScreen = id;
+}
+
+/* ═══════════════════════════════════════════════════
+   HOME SCREEN BUILD
+═══════════════════════════════════════════════════ */
+// Category background images
+const CAT_BG = {
+  football: 'url(https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=500&q=80&fit=crop)',
+  movies:   'url(https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80&fit=crop)',
+  flags:    'url(https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=500&q=80&fit=crop)',
+  sports:   'url(https://images.unsplash.com/photo-1471295253337-3ceaaedca402?w=500&q=80&fit=crop)',
+  games:    'url(https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=500&q=80&fit=crop)',
+  history:  'url(https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=500&q=80&fit=crop)',
+  science:  'url(https://images.unsplash.com/photo-1507413245164-6160d8298b31?w=500&q=80&fit=crop)',
+  food:     'url(https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&q=80&fit=crop)',
+};
+// Category dark overlay colors
+const CAT_COLOR = {
+  football: '#0a2e1a',
+  movies:   '#1a0a2e',
+  flags:    '#0a1a3a',
+  sports:   '#2e0a0a',
+  games:    '#0a1a2e',
+  history:  '#2e1a0a',
+  science:  '#0a2e2e',
+  food:     '#2e1a00',
+};
+
+function buildHome() {
+  const cont = document.getElementById('homeCats');
+  cont.innerHTML = '';
+  CATS_DEF.forEach(cat => {
+    const levels = LEVELS_DATA[cat.id] || [];
+    const done   = progress[cat.id] ? progress[cat.id].filter(l => l.stars > 0).length : 0;
+    const pct    = levels.length > 0 ? Math.round(done/levels.length*100) : 0;
+    const bgImg  = CAT_BG[cat.id] || '';
+    const bgCol  = CAT_COLOR[cat.id] || '#111';
+    const div = document.createElement('div');
+    div.className = 'home-cat';
+    div.style.backgroundColor = bgCol;
+    div.innerHTML = `
+      <div class="home-cat-bg" style="background-image:${bgImg}"></div>
+      <div class="home-cat-overlay" style="background:linear-gradient(to right,${bgCol}ee 40%,${bgCol}99 70%,transparent 100%)"></div>
+      <div class="home-cat-ico-wrap">
+        <div class="home-cat-ico-box" style="background:${hexAlpha(cat.color,0.25)};border:1.5px solid ${hexAlpha(cat.color,0.5)}">${cat.emoji}</div>
+      </div>
+      <div class="home-cat-info">
+        <div class="home-cat-name">${cat.name}</div>
+        <div class="home-cat-prog">${done} / ${levels.length} levels</div>
+        <div class="home-cat-bar-track">
+          <div class="home-cat-bar" style="width:${pct}%;background:${cat.color}"></div>
+        </div>
+      </div>
+      <div class="home-cat-right">
+        <div class="home-cat-pct" style="color:${cat.color}">${pct}%</div>
+        <div class="home-cat-arrow">›</div>
+      </div>
+    `;
+    div.onclick = () => openMap(cat.id);
+    cont.appendChild(div);
+  });
+}
+
+function hexAlpha(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+/* ═══════════════════════════════════════════════════
+   LEVEL MAP BUILD
+═══════════════════════════════════════════════════ */
+function openMap(catId) {
+  currentCatId = catId;
+  isMixMode    = false;
+  const cat    = CATS_DEF.find(c => c.id === catId);
+  const levels = LEVELS_DATA[catId] || [];
+  const prog   = progress[catId] || [];
+
+  document.getElementById('mapTitle').textContent = `${cat.emoji} ${cat.name}`;
+
+  const totalStars = prog.reduce((s, l) => s + l.stars, 0);
+  document.getElementById('mapStarsTotal').textContent = `★ ${totalStars} / ${levels.length * 3}`;
+
+  const inner = document.getElementById('mapInner');
+  inner.innerHTML = '';
+  inner.style.height = Math.max(600, levels.length * 110 + 60) + 'px';
+
+  // zigzag positions
+  const positions = [[82,10],[132,100],[82,195],[32,290],[82,385],[132,475],[82,570],[32,665],[82,760]];
+
+  levels.forEach((_, i) => {
+    const stars  = prog[i] ? prog[i].stars : 0;
+    const isDone = stars > 0;
+    const isCurr = !isDone && (i === 0 || (prog[i-1] && prog[i-1].stars > 0));
+    const isLock = !isDone && !isCurr;
+    const [lx, ty] = positions[i] || [82, i * 105];
+
+    const node = document.createElement('div');
+    node.className = 'lv-node';
+    node.style.left = lx + 'px';
+    node.style.top  = ty + 'px';
+    node.innerHTML = `
+      <div class="lv-circle ${isDone?'done':isCurr?'current':'locked'}">
+        ${isLock ? '<span class="lv-lock">🔒</span>' : `<span class="lv-num">${i+1}</span>`}
+      </div>
+      <div class="lv-stars">
+        ${[0,1,2].map(s=>`<span class="lv-star ${s<stars?'lit':'dim'}">${s<stars?'★':'☆'}</span>`).join('')}
+      </div>`;
+
+    if (!isLock) node.onclick = () => startLevel(catId, i);
+    inner.appendChild(node);
+  });
+
+  goTo('sMap');
+}
+
+/* ═══════════════════════════════════════════════════
+   GAME ENGINE
+═══════════════════════════════════════════════════ */
+const R_OUTER=160, R_INNER=88, N_OUTER=62, N_INNER=52;
+let PAIRS=[], COUNT=0, STEP=0;
+let outerAngle=0, innerAngle=0;
+let solvedSet=new Set(), lives=3, hintsLeft=3, wrongCount=0;
+let innerMap={}, toastT=null;
+let gameStartTime=0;
+
+function startLevel(catId, levelIdx) {
+  currentLevelIdx = levelIdx;
+  const cat   = CATS_DEF.find(c => c.id === catId);
+  const level = LEVELS_DATA[catId][levelIdx];
+
+  PAIRS       = level.pairs;
+  COUNT       = PAIRS.length;
+  STEP        = 360 / COUNT;
+  solvedSet   = new Set();
+  lives       = 3; hintsLeft = 3; wrongCount = 0;
+  outerAngle  = 0; innerAngle = 0;
+  gameStartTime = Date.now();
+
+  document.getElementById('gLevelNum').textContent = `LEVEL ${levelIdx+1}`;
+  document.getElementById('gLevelLabel').textContent = `${cat.emoji} ${cat.name}`.toUpperCase();
+  document.getElementById('hintBadge').textContent = '3';
+  const hubQ = level.hub || 'Match the pair';
+  document.getElementById('hub').innerHTML = `<div class="hub-qlbl">MATCH</div><div class="hub-question">${hubQ}</div>`;
+
+  buildRings();
+  updateGameUI();
+  goTo('sGame');
+}
+
+function startMixLevel(mixPairs, hub) {
+  PAIRS       = mixPairs;
+  COUNT       = PAIRS.length;
+  STEP        = 360 / COUNT;
+  solvedSet   = new Set();
+  lives       = 3; hintsLeft = 3; wrongCount = 0;
+  outerAngle  = 0; innerAngle = 0;
+  gameStartTime = Date.now();
+  isMixMode   = true;
+
+  document.getElementById('gLevelNum').textContent = 'MIX MODE';
+  document.getElementById('gLevelLabel').textContent = '🎲 RANDOM MIX';
+  document.getElementById('hintBadge').textContent = '3';
+  document.getElementById('hub').innerHTML = `<div class="hub-qlbl">MATCH</div><div class="hub-question">${hub||'Match the pair'}</div>`;
+
+  buildRings();
+  updateGameUI();
+  goTo('sGame');
+}
+
+function buildRings() {
+  const outer = document.getElementById('ringOuter');
+  const inner = document.getElementById('ringInner');
+  outer.innerHTML = ''; inner.innerHTML = '';
+
+  const shuffled = [...Array(COUNT).keys()].sort(() => Math.random() - 0.5);
+  innerMap = {};
+
+  PAIRS.forEach((p, i) => {
+    placeNode(makeNode(`outer-${i}`, p.out, N_OUTER, 'outer-node'), i, R_OUTER, N_OUTER, outer);
+    const si = shuffled[i];
+    innerMap[`inner-${i}`] = si;
+    placeNode(makeNode(`inner-${i}`, PAIRS[si].inn, N_INNER, 'inner-node'), i, R_INNER, N_INNER, inner);
+  });
+
+  applyRot('outer', 0); applyRot('inner', 0); highlight();
+  makeDraggable(document.getElementById('ringOuter'), 'outer');
+  makeDraggable(document.getElementById('ringInner'), 'inner');
+}
+
+function makeNode(id, text, size, cls) {
+  const n = document.createElement('div');
+  n.className = `node ${cls}`; n.id = id;
+  n.style.width = n.style.height = `${size}px`;
+  const l = document.createElement('div');
+  l.className = 'node-label';
+  if (text && typeof text === 'object' && text.img) {
+    const img = document.createElement('img');
+    img.src = text.img;
+    img.style.cssText = 'width:34px;height:auto;border-radius:3px;display:block;margin:auto;pointer-events:none;';
+    img.alt = '';
+    l.appendChild(img);
+  } else {
+    l.textContent = text;
+    // auto-shrink font for long text
+    const len = text ? text.length : 0;
+    if (len > 14) l.style.fontSize = '7px';
+    else if (len > 10) l.style.fontSize = '8px';
+    else l.style.fontSize = '9px';
+  }
+  n.appendChild(l);
+  n.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (n.classList.contains('solved')) return;
+    const isOuter = !!n.closest('#ringOuter');
+    const idx = parseInt(n.id.split('-')[1]);
+    const targetAngle = -(idx * STEP) + 180;
+    if (isOuter) { outerAngle = targetAngle; applyRot('outer', outerAngle); }
+    else         { innerAngle = targetAngle; applyRot('inner', innerAngle); }
+    highlight();
+  });
+  return n;
+}
+
+function placeNode(node, i, r, size, parent) {
+  const a = i * STEP;
+  const x = r * Math.sin(a * Math.PI / 180);
+  const y = -r * Math.cos(a * Math.PI / 180);
+  node.style.left = `calc(50% + ${x}px - ${size/2}px)`;
+  node.style.top  = `calc(50% + ${y}px - ${size/2}px)`;
+  parent.appendChild(node);
+}
+
+function applyRot(ring, angle) {
+  const el = document.getElementById(ring === 'outer' ? 'ringOuter' : 'ringInner');
+  el.style.transform = `rotate(${angle}deg)`;
+  el.querySelectorAll('.node').forEach(n => {
+    n.style.transform = `rotate(${-angle}deg)`;
+    n.style.setProperty('--cr', `${-angle}deg`);
+  });
+}
+
+function makeDraggable(element, ringType) {
+  let dragging=false, startA=0, baseA=0;
+  function getA(cx,cy){ const r=element.getBoundingClientRect(); return Math.atan2(cy-(r.top+r.height/2),cx-(r.left+r.width/2))*180/Math.PI; }
+  element.addEventListener('mousedown',  e=>{dragging=true;startA=getA(e.clientX,e.clientY);baseA=ringType==='outer'?outerAngle:innerAngle;});
+  element.addEventListener('touchstart', e=>{dragging=true;startA=getA(e.touches[0].clientX,e.touches[0].clientY);baseA=ringType==='outer'?outerAngle:innerAngle;},{passive:true});
+  window.addEventListener('mousemove',  e=>{if(!dragging)return;move(e.clientX,e.clientY);});
+  window.addEventListener('touchmove',  e=>{if(!dragging)return;move(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+  window.addEventListener('mouseup',  ()=>{if(!dragging)return;dragging=false;snapRing(ringType);});
+  window.addEventListener('touchend', ()=>{if(!dragging)return;dragging=false;snapRing(ringType);});
+  function move(cx,cy){ const d=getA(cx,cy)-startA; if(ringType==='outer'){outerAngle=baseA+d;applyRot('outer',outerAngle);}else{innerAngle=baseA+d;applyRot('inner',innerAngle);}highlight(); }
+}
+
+function snapRing(rt) {
+  if(rt==='outer'){outerAngle=Math.round(outerAngle/STEP)*STEP;applyRot('outer',outerAngle);}
+  else{innerAngle=Math.round(innerAngle/STEP)*STEP;applyRot('inner',innerAngle);}
+  highlight();
+}
+
+function getBotIdx(angle){ return Math.round((((-angle+180)%360)+360)%360/STEP)%COUNT; }
+
+function highlight() {
+  const oi=getBotIdx(outerAngle), ii=getBotIdx(innerAngle);
+  document.querySelectorAll('#ringOuter .node').forEach(n=>{if(!n.classList.contains('solved'))n.classList.remove('active');});
+  document.querySelectorAll('#ringInner .node').forEach(n=>{if(!n.classList.contains('solved'))n.classList.remove('active');});
+  const on=document.getElementById(`outer-${oi}`), inn=document.getElementById(`inner-${ii}`);
+  if(on  &&!on.classList.contains('solved'))  on.classList.add('active');
+  if(inn &&!inn.classList.contains('solved')) inn.classList.add('active');
+  document.getElementById('checkBtn').classList.toggle('ready', !solvedSet.has(oi));
+}
+
+function doCheck() {
+  const oi=getBotIdx(outerAngle), ii=getBotIdx(innerAngle);
+  if(solvedSet.has(oi)){showToast('Already matched!');return;}
+  const on=document.getElementById(`outer-${oi}`), inn=document.getElementById(`inner-${ii}`);
+  on.classList.remove('active'); inn.classList.remove('active');
+  const pairIdx=innerMap[`inner-${ii}`];
+  if(oi===pairIdx){
+    on.classList.add('correct'); inn.classList.add('correct');
+    showToast('✅ Correct!','toast-green');
+    setTimeout(()=>{
+      on.classList.remove('correct'); on.classList.add('solved');
+      inn.classList.remove('correct'); inn.classList.add('solved');
+      solvedSet.add(oi); updateGameUI(); highlight();
+      if(solvedSet.size===COUNT) setTimeout(()=>finishLevel(), 500);
+    },700);
+  } else {
+    on.classList.add('wrong'); inn.classList.add('wrong');
+    wrongCount++; lives=Math.max(0,3-wrongCount);
+    updateGameUI(); showToast('❌ Wrong!','toast-red');
+    setTimeout(()=>{on.classList.remove('wrong');inn.classList.remove('wrong');highlight();},700);
+  }
+}
+
+function doHint() {
+  if(hintsLeft<=0){showToast('No hints left!');return;}
+  for(let i=0;i<COUNT;i++){
+    if(!solvedSet.has(i)){
+      let slot=-1;
+      for(let k=0;k<COUNT;k++){if(innerMap[`inner-${k}`]===i){slot=k;break;}}
+      outerAngle=-(i*STEP)+180; innerAngle=-(slot*STEP)+180;
+      applyRot('outer',outerAngle); applyRot('inner',innerAngle);
+      hintsLeft--; document.getElementById('hintBadge').textContent=hintsLeft;
+      showToast('💡 Aligned!'); highlight(); break;
+    }
+  }
+}
+
+function doSkip(){ showToast('Skipped!'); }
+
+function updateGameUI() {
+  // hearts: filled = ❤️, lost = 🖤
+  for(let i=0;i<3;i++) document.getElementById(`h${i}`).textContent = i<lives?'❤️':'🖤';
+  const lit = wrongCount===0?3:wrongCount<=2?2:wrongCount<=4?1:0;
+  for(let i=0;i<3;i++){
+    const s=document.getElementById(`s${i}`);
+    s.classList.toggle('gold',i<lit); s.classList.toggle('dim',i>=lit);
+  }
+  const pct=Math.round((solvedSet.size/COUNT)*100);
+  document.getElementById('gBarFill').style.width = pct+'%';
+  document.getElementById('gProgLbl').textContent = pct+'%';
+}
+
+let toastTimer2=null;
+function showToast(msg,cls=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show '+(cls||'');
+  clearTimeout(toastTimer2);
+  toastTimer2=setTimeout(()=>t.className='toast',2000);
+}
+
+function finishLevel() {
+  const elapsed = Math.floor((Date.now()-gameStartTime)/1000);
+  const lit = wrongCount===0?3:wrongCount<=2?2:wrongCount<=4?1:0;
+  const xpEarned = lit * 30 + (wrongCount===0?10:0);
+
+  // save progress
+  if(!isMixMode && progress[currentCatId]){
+    const prev = progress[currentCatId][currentLevelIdx].stars;
+    progress[currentCatId][currentLevelIdx].stars = Math.max(prev, lit);
+  }
+  totalXP += xpEarned;
+  writeSave();
+
+  showResult({
+    stars:   lit,
+    correct: solvedSet.size,
+    total:   COUNT,
+    wrong:   wrongCount,
+    timeSec: elapsed,
+    xpEarned,
+    xpTotal: totalXP,
+    xpNeeded: XP_NEEDED,
+    hasNext: !isMixMode && currentLevelIdx + 1 < (LEVELS_DATA[currentCatId]||[]).length,
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   RESULT SCREEN
+═══════════════════════════════════════════════════ */
+function showResult(R) {
+  const trophies=['😓','🥉','🥈','🏆'];
+  const titles  =['Keep trying!','Good effort!','Great job!','Perfect!'];
+  document.getElementById('rTrophy').textContent = trophies[R.stars]||'🏆';
+  document.getElementById('rTitle').textContent  = titles[R.stars]||'Amazing!';
+  document.getElementById('rLabel').textContent  = R.stars===3?'⭐ Perfect Level':'Level Complete';
+
+  for(let i=0;i<3;i++){
+    const s=document.getElementById(`rst${i}`);
+    s.classList.toggle('gold',i<R.stars); s.classList.toggle('dim',i>=R.stars);
+  }
+
+  const fmt=s=>`${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
+  document.getElementById('rCorrect').textContent = `${R.correct}/${R.total}`;
+  document.getElementById('rWrong').textContent   = R.wrong;
+  document.getElementById('rTime').textContent    = fmt(R.timeSec);
+  document.getElementById('rXP').textContent      = `+${R.xpEarned}`;
+  document.getElementById('rXpVal').textContent   = `${R.xpTotal} / ${R.xpNeeded}`;
+
+  document.getElementById('rXpFill').style.width = '0';
+  document.getElementById('rNextBtn').textContent = R.hasNext ? 'NEXT LEVEL →' : 'BACK TO MAP';
+
+  goTo('sResult');
+  setTimeout(()=>{
+    document.getElementById('rXpFill').style.width =
+      Math.min(100,Math.round((R.xpTotal/R.xpNeeded)*100))+'%';
+  },200);
+}
+
+function resultNext() {
+  if(isMixMode){ goTo('sMix'); return; }
+  const nextIdx = currentLevelIdx + 1;
+  if(nextIdx < (LEVELS_DATA[currentCatId]||[]).length){
+    startLevel(currentCatId, nextIdx);
+  } else {
+    openMap(currentCatId);
+  }
+}
+
+function resultRetry() { startLevel(currentCatId, currentLevelIdx); }
+
+/* ═══════════════════════════════════════════════════
+   MIX SCREEN
+═══════════════════════════════════════════════════ */
+let mixSelected = new Set(CATS_DEF.map(c=>c.id));
+let mixDiff     = 'easy';
+let mixCount    = 6;
+const DICE_FACES = ['🎲','🎯','🎰','🃏','🎴','🀄'];
+let diceIdx=0;
+
+function buildMixCats() {
+  const grid=document.getElementById('mixCatGrid'); grid.innerHTML='';
+  CATS_DEF.forEach(cat=>{
+    const on=mixSelected.has(cat.id);
+    const d=document.createElement('div');
+    d.className=`cat-toggle ${on?'on':'off'}`; d.dataset.id=cat.id;
+    d.innerHTML=`
+      <div class="cat-ac" style="background:${cat.color}"></div>
+      <div class="cat-em">${cat.emoji}</div>
+      <div class="cat-info2"><div class="cat-nm">${cat.name}</div><div class="cat-ct">${(LEVELS_DATA[cat.id]||[]).length} levels</div></div>
+      <div class="cat-chk">${on?'✓':''}</div>`;
+    d.onclick=()=>toggleMixCat(cat.id);
+    grid.appendChild(d);
+  });
+}
+
+function toggleMixCat(id){
+  if(mixSelected.has(id)){if(mixSelected.size===1)return;mixSelected.delete(id);}
+  else mixSelected.add(id);
+  buildMixCats(); updateMixHint();
+}
+
+function setDiff(el,val){
+  mixDiff=val;
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active'); updateMixHint();
+}
+
+
+
+function updateMixHint(){
+  const d=mixDiff.charAt(0).toUpperCase()+mixDiff.slice(1);
+  document.getElementById('mixHint').textContent=
+    `${d} · ${mixSelected.size} ${mixSelected.size===1?'category':'categories'}`;
+}
+
+function rollDice(){
+  const box=document.getElementById('diceBox');
+  box.classList.add('spinning');
+  diceIdx=(diceIdx+1)%DICE_FACES.length;
+  setTimeout(()=>{box.textContent=DICE_FACES[diceIdx];box.classList.remove('spinning');},250);
+  mixSelected=new Set(CATS_DEF.filter(()=>Math.random()>0.35).map(c=>c.id));
+  if(mixSelected.size===0) mixSelected.add(CATS_DEF[0].id);
+  const ds=['easy','medium','hard']; mixDiff=ds[Math.floor(Math.random()*ds.length)];
+  document.querySelectorAll('.diff-btn').forEach(b=>{
+    b.classList.remove('active');
+    if(b.textContent.toLowerCase().includes(mixDiff)) b.classList.add('active');
+  });
+  buildMixCats(); updateMixHint();
+  document.getElementById('diceHint').textContent='Randomized! Tap to reshuffle';
+}
+
+function startMix(){
+  // collect pairs from selected cats
+  const pool=[];
+  [...mixSelected].forEach(id=>{
+    const levels=LEVELS_DATA[id]||[];
+    levels.forEach(lv=>{ lv.pairs.forEach(p=>pool.push({...p,cat:id})); });
+  });
+  // always blend in the 100-level general-knowledge mix bank
+  MIX_LEVELS.forEach(lv=>{ lv.pairs.forEach(p=>pool.push({...p,cat:'mix'})); });
+  // shuffle & pick mixCount pairs
+  pool.sort(()=>Math.random()-0.5);
+  const chosen=pool.slice(0,mixCount);
+  if(chosen.length<2){showToast('Not enough pairs!');return;}
+  startMixLevel(chosen,'Match every pair!');
+}
+
+/* ═══════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════ */
+buildHome();
+buildMixCats();
+updateMixHint();
+</script>
+</body>
+</html>
